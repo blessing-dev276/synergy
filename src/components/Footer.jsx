@@ -16,14 +16,6 @@ export default function Footer() {
 
           <div className="footer-cols">
             <div className="footer-col">
-              <h5>Tracks</h5>
-              {FOOTER_LINKS.tracks.map((link) => (
-                <NavLink key={link.to} to={link.to}>
-                  {link.label}
-                </NavLink>
-              ))}
-            </div>
-            <div className="footer-col">
               <h5>Team</h5>
               {FOOTER_LINKS.team.map((link) => (
                 <NavLink key={link.to} to={link.to}>

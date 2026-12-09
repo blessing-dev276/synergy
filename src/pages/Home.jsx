@@ -40,7 +40,7 @@ export default function Home() {
                 >
                   Join SynergyTeam →
                 </Link>
-                <a href="#engines" className="btn btn-secondary">
+                <a href="#about" className="btn btn-secondary">
                   See how it works
                 </a>
               </div>
@@ -69,7 +69,7 @@ export default function Home() {
       </section>
 
       {/* ABOUT */}
-      <section>
+      <section id="about">
         <div className="wrap">
           <div className="section-head center">
             <div className="eyebrow">{ABOUT.eyebrow}</div>
@@ -79,139 +79,6 @@ export default function Home() {
             {ABOUT.body.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
             ))}
-          </div>
-        </div>
-      </section>
-
-      {/* TWO ENGINES */}
-      <section id="engines">
-        <div className="wrap">
-          <div className="section-head">
-            <div className="eyebrow">How the tracks work together</div>
-            <h2>Both tracks, one team, with one exception.</h2>
-            <p>
-              Most members run both: freelancing funds daily activity while
-              network marketing builds the long-term asset. The only standalone
-              option is Network Marketing, and only if you already have another
-              income source financing it, freelancing isn't offered on its own.
-            </p>
-          </div>
-
-          <div className="engines">
-            <div className="engine-card freelance">
-              <div className="engine-tag">Freelancing Track</div>
-              <h3>Learn a skill, get paid in dollars.</h3>
-              <p className="desc">
-                We teach the exact skills the team already earns from, app
-                development, no-code builds, and AI tools, then help you land
-                your first paying clients on Fiverr and Upwork.
-              </p>
-              <ul className="engine-list">
-                <li>
-                  Hands-on training in Flutter, FlutterFlow, and AI-assisted
-                  development
-                </li>
-                <li>
-                  Fiverr &amp; Upwork profile and gig setup, done with you
-                </li>
-                <li>
-                  Client outreach scripts and pricing that actually convert
-                </li>
-                <li>
-                  Access to real project work inside the team's client pipeline
-                </li>
-              </ul>
-              <p className="engine-note">
-                Always paired with Network Marketing, not offered as a
-                standalone track.
-              </p>
-              <Link to="/freelancing" className="engine-link">
-                Explore the freelancing track →
-              </Link>
-            </div>
-
-            <div className="engine-card network">
-              <div className="engine-tag">Network Marketing Track</div>
-              <h3>Build a team, build leveraged income.</h3>
-              <p className="desc">
-                We run an active Neolife business built on structured
-                prospecting, not pressure. You get a tested script, a rank
-                roadmap, and a team that trains together.
-              </p>
-              <ul className="engine-list">
-                <li>Step-by-step prospecting system, not guesswork</li>
-                <li>Leveraged income that grows as your team grows</li>
-                <li>In-person and virtual training sessions run weekly</li>
-                <li>A downline support structure that already works</li>
-              </ul>
-              <p className="engine-note">
-                Can be run alone only if you already have another income source
-                financing it.
-              </p>
-              <Link to="/network-marketing" className="engine-link">
-                Explore the network marketing track →
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* HOW IT WORKS */}
-      <section id="how">
-        <div className="wrap">
-          <div className="how">
-            <div className="section-head">
-              <div className="eyebrow on-dark">The synergy part</div>
-              <h2>Why two tracks beat one</h2>
-              <p>
-                Freelancing pays you fast while you learn. Network marketing
-                pays you longer while you build. Run together, one funds the
-                other.
-              </p>
-            </div>
-
-            <div className="merge-diagram">
-              <div className="track">
-                <div className="k">Track 01</div>
-                <h4>Freelance income</h4>
-                <p>
-                  Cash in your account within weeks of your first client. Funds
-                  your product stock and daily activity.
-                </p>
-              </div>
-              <div className="merge-center">
-                <svg viewBox="0 0 60 60" fill="none">
-                  <path
-                    d="M8 10 L38 30 L8 50"
-                    stroke="#29B2E8"
-                    strokeWidth="5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  <path
-                    d="M22 10 L52 30 L22 50"
-                    stroke="#D9992E"
-                    strokeWidth="5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    opacity="0.85"
-                  />
-                </svg>
-              </div>
-              <div className="track gold">
-                <div className="k">Track 02</div>
-                <h4>Network income</h4>
-                <p>
-                  Grows slower but pays you even when you're not actively
-                  working, built once, earns on repeat.
-                </p>
-              </div>
-            </div>
-
-            <div className="result-strip">
-              = <span>SynergyTeam:</span> short-term cash flow funding long-term
-              wealth
-            </div>
           </div>
         </div>
       </section>
@@ -304,10 +171,9 @@ export default function Home() {
       <section id="join">
         <div className="wrap">
           <div className="final-cta">
-            <h2>Ready to build your two income tracks?</h2>
+            <h2>Ready to get started with SynergyTeam?</h2>
             <p>
-              Tell us which track you want to start on. We'll onboard you within
-              48 hours.
+              Tell us about your goals and we'll guide you through the next steps.
             </p>
             <div className="hero-ctas">
               <Link
