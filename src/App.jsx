@@ -3,7 +3,7 @@ import Layout from "./components/Layout.jsx";
 import Home from "./pages/Home.jsx";
 import Freelancing from "./pages/Freelancing.jsx";
 import NetworkMarketing from "./pages/NetworkMarketing.jsx";
-import Leadership from "./pages/Leadership.jsx";
+import WhoWeAre from "./pages/WhoWeAre.jsx";
 import Gallery from "./pages/Gallery.jsx";
 import GalleryAdmin from "./pages/GalleryAdmin.jsx";
 import Stories from "./pages/Stories.jsx";
@@ -24,7 +24,8 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="/freelancing" element={<Freelancing />} />
         <Route path="/network-marketing" element={<NetworkMarketing />} />
-        <Route path="/leadership" element={<Leadership />} />
+        <Route path="/who-we-are" element={<WhoWeAre />} />
+        <Route path="/leadership" element={<Navigate to="/who-we-are" replace />} />
         <Route path="/gallery" element={<Gallery />} />
         <Route path="/gallery-admin" element={<GalleryAdmin />} />
         <Route path="/stories" element={<Stories />} />

@@ -29,7 +29,7 @@ export const SITE = {
 };
 
 export const NAV_LINKS = [
-  { to: "/leadership", label: "Leadership" },
+  { to: "/who-we-are", label: "Who We Are" },
   { to: "/gallery", label: "Gallery" },
   { to: "/stories", label: "Stories" },
   { to: "/faq", label: "FAQ" },
@@ -48,7 +48,7 @@ export const FOOTER_LINKS = {
     { to: "/network-marketing", label: "Network Marketing Track" },
   ],
   team: [
-    { to: "/leadership", label: "Leadership" },
+    { to: "/who-we-are", label: "Who We Are" },
     { to: "/gallery", label: "Team Gallery" },
     { to: "/stories", label: "Success Stories" },
     { to: "/faq", label: "FAQ" },
@@ -84,7 +84,7 @@ export const WHY_US = [
   },
   {
     title: "Structured onboarding",
-    body: 'You\'re placed on a track in week one, with clear next steps instead of an open-ended "figure it out."',
+    body: "We discuss your goals in week one, with clear next steps and mentorship.",
   },
   {
     title: "Active mentorship",

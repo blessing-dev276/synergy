@@ -78,6 +78,7 @@ export default function Home() {
               <p key={paragraph}>{paragraph}</p>
             ))}
           </div>
+          <div className="hero-ctas" style={{justifyContent:"center",marginTop:24}}><Link className="btn btn-secondary" to="/who-we-are">Discover who we are →</Link></div>
         </div>
       </section>
 
@@ -111,35 +112,6 @@ export default function Home() {
                 <p>{item.body}</p>
               </div>
             ))}
-          </div>
-        </div>
-      </section>
-
-      {/* LEADER TEASER */}
-      <section id="leader">
-        <div className="wrap">
-          <div className="leader">
-            <div className="leader-photo">
-              <img src={teamLead} alt="SynergyTeam lead" />
-            </div>
-            <div className="leader-copy">
-              <div className="name-row">
-                <h3>Meet your team lead</h3>
-                <span className="leader-badge">Verified builder</span>
-              </div>
-              <p className="leader-role">
-                Mobile app developer · Neolife team leader · SynergyTeam founder
-              </p>
-              <p className="bio">
-                Five years building mobile apps for clients across Fiverr and
-                Upwork, alongside running an active network marketing team.
-                SynergyTeam exists because both paths were built and tested
-                first-hand, not copied from a course.
-              </p>
-              <Link to="/leadership" className="engine-link">
-                Read the full story →
-              </Link>
-            </div>
           </div>
         </div>
       </section>

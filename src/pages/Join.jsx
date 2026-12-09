@@ -1,28 +1,20 @@
-import { useEffect, useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useState } from "react";
+import { Link } from "react-router-dom";
 import PageMeta from "../components/PageMeta.jsx";
-import { SITE, TRACK_OPTIONS, STATUS_OPTIONS } from "../data/site.js";
+import { SITE, STATUS_OPTIONS } from "../data/site.js";
 import { whatsappLink } from "../lib/whatsapp.js";
 import { submitToWeb3Forms } from "../lib/web3forms.js";
 import { trackTikTok } from "../lib/tiktok.js";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-function initialTrack(searchParams) {
-  const fromQuery = searchParams.get("track");
-  return TRACK_OPTIONS.some((t) => t.value === fromQuery) ? fromQuery : "";
-}
-
 export default function Join() {
-  const [searchParams] = useSearchParams();
   const [form, setForm] = useState(() => ({
     name: "",
     phone: "",
     email: "",
     location: "",
-    track: initialTrack(searchParams),
     status: "",
-    financeNote: "",
     message: "",
     consent: false,
     botcheck: false, // honeypot, real users never see this field
@@ -32,10 +24,6 @@ export default function Join() {
   const [submitted, setSubmitted] = useState(false);
   const [submitNote, setSubmitNote] = useState("");
 
-  const selectedTrackLabel = useMemo(
-    () => TRACK_OPTIONS.find((t) => t.value === form.track)?.label,
-    [form.track],
-  );
 
   function update(field, value) {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -50,15 +38,6 @@ export default function Join() {
       next.phone = "Enter a valid phone / WhatsApp number.";
     if (form.email && !EMAIL_RE.test(form.email))
       next.email = "That email doesn't look right.";
-    if (!form.track)
-      next.track = "Choose a track so we know how to onboard you.";
-    if (
-      form.track === "network-marketing" &&
-      form.financeNote.trim().length < 3
-    ) {
-      next.financeNote =
-        "Freelancing isn't optional unless this is financed another way, tell us how.";
-    }
     if (!form.consent)
       next.consent = "Please confirm you understand before applying.";
     return next;
@@ -72,80 +51,50 @@ export default function Join() {
       form.email && `Email: ${form.email}`,
       form.location && `Location: ${form.location}`,
 
-      `Track: ${selectedTrackLabel}`,
-      form.track === "network-marketing" &&
-        `Financing network marketing via: ${form.financeNote}`,
       form.status && `Current status: ${form.status}`,
       form.message && `Why they want to join: ${form.message}`,
     ].filter(Boolean);
     return lines.join("\n");
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
+    if (submitting || form.botcheck) return;
     const nextErrors = validate();
     setErrors(nextErrors);
-    if (Object.keys(nextErrors).length > 0) return;
-
+    if (Object.keys(nextErrors).length) return;
     const message = buildMessage();
-
-    trackTikTok("Lead", {
-      content_name: selectedTrackLabel,
-      email: form.email || undefined,
-      phone: form.phone,
-    });
-
-    // Open WhatsApp synchronously (in direct response to the click) so
-    // browsers don't treat it as a blocked popup. Works out of the box with
-    // zero backend setup.
-    const win = window.open(
-      whatsappLink(message),
-      "_blank",
-      "noopener,noreferrer",
-    );
-
+    window.open(whatsappLink(message), "_blank", "noopener,noreferrer");
     setSubmitting(true);
-    fetch("/api/prospects", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...form,source:"application",interest:selectedTrackLabel,statusOfApplicant:form.status})}).catch(()=>{});
-
-    if (SITE.web3formsAccessKey) {
-      submitToWeb3Forms(form, selectedTrackLabel)
-        .then(({ sent }) => {
-          setSubmitNote(
-            sent
-              ? "We've also emailed your application to the team."
-              : "The email copy did not send. Please send the prepared WhatsApp message to the team.",
-          );
-        })
-        .finally(() => {
-          setSubmitting(false);
-          setSubmitted(true);
-        });
-    } else {
-      setSubmitting(false);
-      setSubmitted(true);
-      if (!win) {
-        setSubmitNote(
-          "Your browser blocked the WhatsApp popup, use the WhatsApp button below to send your details instead.",
-        );
-      }
-    }
-  }
-
-  useEffect(() => {
-    if (submitted) {
-      trackTikTok("CompleteRegistration", {
-        content_name: selectedTrackLabel,
-        email: form.email || undefined,
-        phone: form.phone,
+    let saved = false;
+    let emailed = false;
+    try {
+      const res = await fetch("/api/prospects", {
+        method: "POST", headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({...form, source:"application", statusOfApplicant:form.status})
       });
+      const data = await res.json();
+      saved = res.ok && data.saved === true;
+    } catch { /* WhatsApp remains available. */ }
+    try {
+      if (SITE.web3formsAccessKey) {
+        const result = await submitToWeb3Forms(form);
+        emailed = result.sent;
+      }
+    } catch { /* Email is optional. */ }
+    if (saved || emailed) {
+      trackTikTok("Lead", {content_name:"SynergyTeam application"});
+      trackTikTok("CompleteRegistration", {content_name:"SynergyTeam application"});
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [submitted]);
+    setSubmitNote(saved ? "Your application was securely saved for the team." + (emailed ? " An email notification was also accepted." : "") : emailed ? "Your application was accepted by our email submission service." : "Online delivery could not be confirmed. Please send your prepared WhatsApp message.");
+    setSubmitting(false);
+    setSubmitted(true);
+  }
 
   if (submitted) {
     return (
       <>
-        <PageMeta title="Application received" />
+        <PageMeta title="Application next steps" />
         <section className="page-hero">
           <div className="wrap">
             <div
@@ -153,14 +102,10 @@ export default function Join() {
               style={{ maxWidth: 620, margin: "0 auto" }}
             >
               <h3>
-                Thanks, {form.name.split(" ")[0] || "there"}, we've got your
-                application.
+                Thanks, {form.name.split(" ")[0] || "there"}!
               </h3>
               <p>
-                A WhatsApp chat should have opened with your details prefilled —
-                send that message if it hasn't gone yet, and we'll reply within
-                48 hours to get you onboarded on the{" "}
-                {selectedTrackLabel || "right"} track.
+                A WhatsApp chat should have opened with your details prefilled. Send that message to speak with our team about your next steps.
               </p>
               {submitNote && <p>{submitNote}</p>}
               <a
@@ -183,7 +128,7 @@ export default function Join() {
     <>
       <PageMeta
         title="Join The Team"
-        description="Apply to join SynergyTeam's freelancing or network marketing track. We onboard within 48 hours."
+        description="Apply to join SynergyTeam and discuss your goals with our team."
       />
 
       <section className="page-hero">
@@ -249,59 +194,6 @@ export default function Join() {
                   <div className="field-error">{errors.email}</div>
                 )}
               </div>
-
-              <div className={`field ${errors.track ? "has-error" : ""}`}>
-                <label>Which track are you interested in?</label>
-                <div
-                  className="radio-group"
-                  role="radiogroup"
-                  aria-invalid={!!errors.track}
-                >
-                  {TRACK_OPTIONS.map((opt) => (
-                    <label
-                      key={opt.value}
-                      className={`radio-option ${form.track === opt.value ? "selected" : ""}`}
-                    >
-                      <input
-                        type="radio"
-                        name="track"
-                        value={opt.value}
-                        checked={form.track === opt.value}
-                        onChange={(e) => update("track", e.target.value)}
-                      />
-                      <span>
-                        <strong>{opt.label}</strong>
-                        <span className="desc">{opt.desc}</span>
-                      </span>
-                    </label>
-                  ))}
-                </div>
-                {errors.track && (
-                  <div className="field-error">{errors.track}</div>
-                )}
-              </div>
-
-              {form.track === "network-marketing" && (
-                <div
-                  className={`field ${errors.financeNote ? "has-error" : ""}`}
-                >
-                  <label htmlFor="financeNote">
-                    Freelancing is required unless this is financed another way
-                    , how will you fund your Network Marketing business?
-                  </label>
-                  <input
-                    id="financeNote"
-                    type="text"
-                    value={form.financeNote}
-                    onChange={(e) => update("financeNote", e.target.value)}
-                    aria-invalid={!!errors.financeNote}
-                    placeholder="e.g. my current job, an existing business…"
-                  />
-                  {errors.financeNote && (
-                    <div className="field-error">{errors.financeNote}</div>
-                  )}
-                </div>
-              )}
 
               <div className="form-row">
                 <div className="field">
@@ -420,8 +312,7 @@ export default function Join() {
                   <br />
                   2. You get a reply within 48 hours.
                   <br />
-                  3. We onboard you onto your chosen track with a first training
-                  session booked.
+                  3. We discuss your goals and agree on your next steps.
                 </p>
               </div>
               <div className="form-side-card">

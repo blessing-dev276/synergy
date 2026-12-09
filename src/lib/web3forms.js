@@ -10,20 +10,17 @@ const WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit";
  * network call when SITE.web3formsAccessKey is empty, the WhatsApp path
  * always works regardless of this.
  */
-export async function submitToWeb3Forms(form, trackLabel) {
+export async function submitToWeb3Forms(form) {
   if (!SITE.web3formsAccessKey)
     return { sent: false, reason: "not-configured" };
 
   const payload = {
     access_key: SITE.web3formsAccessKey,
-    subject: `New SynergyTeam application, ${trackLabel || "unspecified track"}`,
+    subject: "New SynergyTeam application",
     from_name: "SynergyTeam website",
     name: form.name,
     phone: form.phone,
     location: form.location || undefined,
-    track: trackLabel,
-    financing:
-      form.track === "network-marketing" ? form.financeNote : undefined,
     status: form.status || undefined,
     message: form.message || undefined,
     // Honeypot: real visitors never see or fill this field. Web3Forms
