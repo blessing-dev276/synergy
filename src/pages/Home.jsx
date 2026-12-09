@@ -11,7 +11,7 @@ export default function Home() {
   return (
     <>
       <PageMeta
-        title="Build Two Income Engines, One Team"
+        title="Learn, Grow and Build with SynergyTeam"
         description={SITE.metaDescription}
       />
 
@@ -21,24 +21,22 @@ export default function Home() {
           <div className="hero-grid">
             <div>
               <div className="eyebrow">
-                SynergyTeam · Freelancing + Network Marketing
+                SynergyTeam · Skills, Mentorship & Business
               </div>
               <h1>
                 Build your future{" "}
                 <span className="accent">with SynergyTeam.</span>
               </h1>
               <p className="lede">
-                We train people to earn from freelance tech skills and build a
-                network marketing business at the same time, with real
-                mentorship, real systems, and a team that's already done it.
+                Learn practical digital skills, explore freelancing and network marketing, and grow with a team that supports your development. Start by understanding how SynergyTeam works.
               </p>
               <div className="hero-ctas">
                 <Link
-                  to="/join"
+                  to="/orientation"
                   className="btn btn-primary"
-                  onClick={() => trackTikTok("ClickButton", { content_name: "Join SynergyTeam (hero)" })}
+                  onClick={() => trackTikTok("ClickButton", { content_name: "Start orientation (hero)" })}
                 >
-                  Join SynergyTeam →
+                  Start Business Orientation →
                 </Link>
                 <a href="#about" className="btn btn-secondary">
                   See how it works
@@ -83,6 +81,12 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="home-funnel" id="start"><div className="wrap">
+        <div className="section-head"><div className="eyebrow">Your next step</div><h2>Start with clarity, not guesswork.</h2><p>Understand our training, community and business opportunity before making a decision.</p></div>
+        <div className="funnel-steps"><div className="funnel-step"><span>01 · DISCOVER</span><h3>Watch the orientation</h3><p>Understand our skills training, freelancing, mentorship and network marketing business.</p></div><div className="funnel-step"><span>02 · REFLECT</span><h3>Share your feedback</h3><p>Tell us what you learned, your goals and questions.</p></div><div className="funnel-step"><span>03 · CONNECT</span><h3>Speak with a mentor</h3><p>Discuss your next step, the training schedule and any costs before committing.</p></div></div>
+        <Link className="btn btn-primary" to="/orientation">Start orientation →</Link>
+      </div></section>
+      <section><div className="wrap"><div className="section-head"><div className="eyebrow">Practical training</div><h2>Learn digital skills with hands-on support.</h2><p>Free practical introductory training in AI content and video creation and social media marketing around LAUTECH, Ogbomoso. Business membership is separate, with applicable costs explained before you commit. Outside Ogbomoso? Speak with a mentor about an orientation call.</p></div><div className="hero-ctas"><Link className="btn btn-primary" to="/orientation">Learn how to get started</Link><Link className="btn btn-secondary" to="/gallery">See our team in action</Link></div></div></section>
       {/* WHY US */}
       <section>
         <div className="wrap">
@@ -177,9 +181,9 @@ export default function Home() {
             </p>
             <div className="hero-ctas">
               <Link
-                to="/join"
+                to="/orientation"
                 className="btn btn-primary"
-                onClick={() => trackTikTok("ClickButton", { content_name: "Apply to join SynergyTeam (final CTA)" })}
+                onClick={() => trackTikTok("ClickButton", { content_name: "Watch the orientation (final CTA)" })}
               >
                 Apply to join SynergyTeam
               </Link>

@@ -820,3 +820,36 @@ footer.site-footer{ border-top:1px solid var(--line); padding:48px 0 32px; margi
   .wrap{ padding:0 20px; }
   .leader-copy h3{ font-size:22px; }
 }
+
+/* Recruitment and orientation funnel */
+.orientation-hero{background:var(--navy);padding:64px 0 52px;color:#dfeaf9}
+.orientation-wrap{max-width:850px}
+.orientation-hero h1{font-size:clamp(32px,5vw,50px);line-height:1.12;color:#fff;max-width:720px}
+.orientation-hero h1 span{color:#76c8f6}
+.orientation-hero p{margin-top:18px;max-width:650px;font-size:17px}
+.orientation-body{padding:32px 0 72px}
+.orientation-progress{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;list-style:none;margin-bottom:24px}
+.orientation-progress li{display:flex;align-items:center;gap:9px;border-bottom:3px solid var(--line);padding:12px 4px;font-size:13px;font-weight:600;color:var(--slate)}
+.orientation-progress li span{display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;width:28px;height:28px;flex-shrink:0;background:#fff}
+.orientation-progress li.current{border-color:var(--blue);color:var(--navy)}
+.orientation-progress li.current span{background:var(--navy);color:#fff;border-color:var(--navy)}
+.orientation-card{padding:clamp(18px,4vw,36px);width:100%}
+.orientation-card h2{font-size:clamp(24px,4vw,32px);margin:0 0 12px;line-height:1.2}
+.orientation-card h3{margin:16px 0 8px}
+.orientation-card>p{margin:0 0 20px;color:var(--slate)}
+.orientation-player{aspect-ratio:16/9;background:#0b1f3a;border-radius:12px;overflow:hidden;margin:24px 0}
+.orientation-player iframe,.orientation-player video{display:block;border:0;width:100%;height:100%}
+.orientation-placeholder{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:24px;margin:24px 0}
+.orientation-placeholder h3{margin-top:0}
+.orientation-placeholder p{margin:8px 0 18px;color:var(--slate)}
+.orientation-small{font-size:13px;color:var(--slate);margin:16px 0 0!important;line-height:1.6}
+.orientation-back{display:block;margin:16px auto 0;background:none;border:0;color:var(--blue-deep);cursor:pointer;text-decoration:underline}
+.orientation-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.orientation-card .btn:disabled{opacity:.55;cursor:not-allowed}
+.home-funnel{background:var(--surface)}
+.funnel-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:30px 0}
+.funnel-step{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+.funnel-step span{font-size:13px;font-weight:700;color:var(--blue-deep)}
+.funnel-step h3{margin:12px 0 8px}
+.funnel-step p{color:var(--slate)}
+@media(max-width:680px){.funnel-steps{grid-template-columns:1fr}.orientation-hero{padding:42px 0 36px}.orientation-progress li{font-size:11px;gap:5px}.orientation-progress li span{width:23px;height:23px}.orientation-actions>*{width:100%;justify-content:center}}

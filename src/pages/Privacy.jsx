@@ -27,7 +27,7 @@ export default function Privacy() {
 
             <h2>What we collect</h2>
             <p>
-              When you apply through the <Link to="/join">Join</Link> page, we
+              When you apply through the <Link to="/join">Join</Link> page or submit <Link to="/orientation">orientation feedback</Link>, we
               collect the information you type in: your name, phone/WhatsApp
               number, email (if you provide one), which track you're interested
               in, and anything else you choose to share.
@@ -35,18 +35,13 @@ export default function Privacy() {
 
             <h2>How it's used</h2>
             <p>
-              Submitting the form opens a WhatsApp chat with your details, sent
-              directly to the team, that's the only place your application goes
-              by default. We use it solely to respond to your application and
-              onboard you if you join. We do not sell, rent, or share your
+              Your answers and contact details may be delivered through Web3Forms email delivery and WhatsApp. WhatsApp messages are sent only when you choose to send them. We use your information to follow up, respond to questions and support onboarding. We do not sell, rent, or share your
               information with third parties for marketing purposes.
             </p>
 
             <h2>Cookies &amp; tracking</h2>
             <p>
-              This site does not use tracking cookies or third-party analytics
-              beyond what may be added later for basic, aggregate visit counts.
-              It does not sell your data to advertisers.
+              This site uses the TikTok advertising pixel for visitor and conversion measurement. Embedded orientation videos may use third-party services such as YouTube or Google Drive. Your browser settings can limit cookies and tracking.
             </p>
 
             <h2>Your choices</h2>

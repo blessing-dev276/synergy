@@ -51,11 +51,11 @@ export default function Header() {
 
         <div className="nav-right">
           <NavLink
-            to="/join"
+            to="/orientation"
             className="nav-cta"
-            onClick={() => trackTikTok("ClickButton", { content_name: "Join The Team (header)" })}
+            onClick={() => trackTikTok("ClickButton", { content_name: "Start Orientation (header)" })}
           >
-            Join The Team
+            Start Orientation
           </NavLink>
           <button
             className="nav-toggle"
@@ -136,14 +136,14 @@ export default function Header() {
 
 
             <NavLink
-              to="/join"
+              to="/orientation"
               className="nav-cta"
               onClick={() => {
                 setOpen(false);
-                trackTikTok("ClickButton", { content_name: "Join The Team (mobile nav)" });
+                trackTikTok("ClickButton", { content_name: "Start Orientation (mobile nav)" });
               }}
             >
-              Join The Team →
+              Start Orientation →
             </NavLink>
             <a
               href={whatsappLink()}

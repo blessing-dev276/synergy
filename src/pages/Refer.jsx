@@ -11,7 +11,7 @@ import PageMeta from "../components/PageMeta.jsx";
 const NAME_KEY = "refer_name";
 
 function referralLink(name) {
-  return `${window.location.origin}/join?ref=${encodeURIComponent(name)}`;
+  return `${window.location.origin}/orientation?ref=${encodeURIComponent(name)}`;
 }
 
 export default function Refer() {
@@ -138,7 +138,7 @@ function PasscodeGate({ onUnlock }) {
 function ReferPanel({ name, onForget }) {
   const [copied, setCopied] = useState(false);
   const link = referralLink(name);
-  const shareText = `Join SynergyTeam with me, freelancing + network marketing training, apply here: ${link}`;
+  const shareText = `Watch the SynergyTeam business orientation here: ${link}`;
 
   async function copyLink() {
     try {

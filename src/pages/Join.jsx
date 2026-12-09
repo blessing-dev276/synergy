@@ -195,6 +195,7 @@ export default function Join() {
           </div>
           <div className="eyebrow">Let's get you onboarded</div>
           <h1>Apply to join SynergyTeam.</h1>
+          <p className="lede">New here? <Link to={"/orientation" + (sponsor ? "?ref=" + encodeURIComponent(sponsor) : "")}>Watch the business orientation first.</Link></p>
           {sponsor && (
             <p className="lede">Referred by <strong>{sponsor}</strong>.</p>
           )}

@@ -52,6 +52,7 @@ export const FOOTER_LINKS = {
     { to: "/gallery", label: "Team Gallery" },
     { to: "/stories", label: "Success Stories" },
     { to: "/faq", label: "FAQ" },
+    { to: "/orientation", label: "Business Orientation" },
     { to: "/join", label: "Join The Team" },
   ],
   legal: [
@@ -64,14 +65,14 @@ export const ABOUT = {
   eyebrow: "Who we are",
   heading: "About SynergyTeam",
   body: [
-    "SynergyTeam is a team-first community built around two income paths: freelance tech skills that pay in dollars, and a Neolife network marketing business built on structured prospecting, both taught hands-on by people already running them, not theorists reading from a script.",
-    "We call it synergy because the two tracks aren't run in isolation, freelance income funds the network marketing business while it's still growing, so members are earning while they build instead of waiting years for a payoff.",
+    "SynergyTeam is a community for people who want to develop practical digital skills, explore freelancing and build a Neolife network marketing business with hands-on training, mentorship and teamwork.",
+    "We help members understand their options, practice skills, build confidence and work towards their personal goals. Income depends on skill, effort, costs and market conditions; it is not guaranteed.",
   ],
 };
 
 export const TRUST_STATS = [
   { num: "50+", label: "People on the team" },
-  { num: "2", label: "Income tracks" },
+  { num: "2", label: "Business areas" },
   { num: "5 yrs", label: "Proven freelance track record" },
   { num: "100%", label: "Hands-on training, no theory only" },
 ];
