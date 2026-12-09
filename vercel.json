@@ -2,6 +2,10 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     {
+      "source": "/admin/:path*",
+      "destination": "/index.html"
+    },
+    {
       "source": "/((?!api/|\\.netlify/|assets/|uploads/|admin/|.*\\.[^/]+$).*)",
       "destination": "/index.html"
     }

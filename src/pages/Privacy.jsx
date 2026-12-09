@@ -29,13 +29,12 @@ export default function Privacy() {
             <p>
               When you apply through the <Link to="/join">Join</Link> page or submit <Link to="/orientation">orientation feedback</Link>, we
               collect the information you type in: your name, phone/WhatsApp
-              number, email (if you provide one), which track you're interested
-              in, and anything else you choose to share.
+              number, email (if you provide one), your interests, goals, orientation feedback and anything else you choose to share.
             </p>
 
             <h2>How it's used</h2>
             <p>
-              Your answers and contact details may be delivered through Web3Forms email delivery and WhatsApp. WhatsApp messages are sent only when you choose to send them. We use your information to follow up, respond to questions and support onboarding. We do not sell, rent, or share your
+              Your answers and contact details may be delivered through Web3Forms email delivery and WhatsApp. WhatsApp messages are sent only when you choose to send them. We store prospect responses in private Vercel storage for authorized team administrators to follow up, respond to questions and support onboarding. We do not sell, rent, or share your
               information with third parties for marketing purposes.
             </p>
 

@@ -108,6 +108,7 @@ export default function Join() {
     );
 
     setSubmitting(true);
+    fetch("/api/prospects", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...form,source:"application",sponsor,interest:selectedTrackLabel,statusOfApplicant:form.status})}).catch(()=>{});
 
     if (SITE.web3formsAccessKey) {
       submitToWeb3Forms(form, selectedTrackLabel, sponsor)
@@ -115,7 +116,7 @@ export default function Join() {
           setSubmitNote(
             sent
               ? "We've also emailed your application to the team."
-              : "WhatsApp opened, but the email copy didn't send, no problem, we still received your message on WhatsApp.",
+              : "The email copy did not send. Please send the prepared WhatsApp message to the team.",
           );
         })
         .finally(() => {

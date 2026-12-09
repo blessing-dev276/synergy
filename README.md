@@ -183,3 +183,6 @@ Configured for Netlify (`netlify.toml` + `public/_redirects` handle the SPA
 routing). Connect the GitHub repo in Netlify, build command `npm run build`,
 publish directory `dist`, already set in `netlify.toml`, so the defaults
 just work.
+
+## Vercel administration
+Private prospect records live in a connected **private** Vercel Blob store (BLOB_READ_WRITE_TOKEN). Dashboard: /prospects-admin. Gallery and stories keep using public Git content; never put prospect records in GitHub. Set SYNERGY_ADMIN_PASSWORD (16+ characters, high entropy), GITHUB_TOKEN (fine-grained Contents read/write for this repo only), REFER_PASSCODE, and TIKTOK_ACCESS_TOKEN in Vercel production environment settings, then redeploy. VITE_ORIENTATION_VIDEO_URL is a publicly shareable video URL, not a secret. Legacy Netlify handlers are invoked through authenticated /api/legacy; Netlify Identity is no longer needed for the custom admin screens. The Decap CMS /admin path redirects to the private dashboard. Existing admin content stays in place.

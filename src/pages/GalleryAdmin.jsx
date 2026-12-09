@@ -1,12 +1,14 @@
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import PageMeta from "../components/PageMeta.jsx";
+import AdminLogin from "../components/AdminLogin.jsx";
 import { GALLERY_EVENTS } from "../data/gallery.js";
 import { compressImage } from "../lib/compressImage.js";
 import {
-  useNetlifyIdentity,
+  useAdminSession,
+  adminLogout,
   getIdentityToken as getToken,
-} from "../lib/useNetlifyIdentity.js";
+} from "../lib/useAdminSession.js";
 
 const BATCH_SIZE = 4;
 
@@ -20,7 +22,7 @@ function slugify(text) {
 }
 
 export default function GalleryAdmin() {
-  const { user, ready } = useNetlifyIdentity();
+  const { user, ready } = useAdminSession();
 
   return (
     <>
@@ -46,17 +48,7 @@ export default function GalleryAdmin() {
           {!ready ? (
             <p className="mono">Loading…</p>
           ) : !user ? (
-            <div className="admin-gate">
-              <p>
-                Log in with your invited team account to manage the gallery.
-              </p>
-              <button
-                className="btn btn-primary"
-                onClick={() => window.netlifyIdentity.open("login")}
-              >
-                Log in
-              </button>
-            </div>
+            <AdminLogin />
           ) : (
             <AdminPanel user={user} />
           )}
@@ -82,7 +74,7 @@ function AdminPanel({ user }) {
     setError("");
     try {
       const token = await getToken();
-      const res = await fetch("/.netlify/functions/gallery-delete", {
+      const res = await fetch("/api/legacy?op=gallery-delete", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -106,7 +98,7 @@ function AdminPanel({ user }) {
         <span>Logged in as {user.email}</span>
         <button
           className="admin-logout"
-          onClick={() => window.netlifyIdentity.logout()}
+          onClick={() => adminLogout()}
         >
           Log out
         </button>
@@ -217,7 +209,7 @@ function NewEventForm({ onPublished }) {
         const batch = photos.slice(i, i + BATCH_SIZE);
         const isLastBatch = i + BATCH_SIZE >= photos.length;
         const token = await getToken();
-        const res = await fetch("/.netlify/functions/gallery-publish", {
+        const res = await fetch("/api/legacy?op=gallery-publish", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",

@@ -1,12 +1,14 @@
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import PageMeta from "../components/PageMeta.jsx";
+import AdminLogin from "../components/AdminLogin.jsx";
 import { STORIES } from "../data/stories.js";
 import { compressImage } from "../lib/compressImage.js";
 import {
-  useNetlifyIdentity,
+  useAdminSession,
+  adminLogout,
   getIdentityToken,
-} from "../lib/useNetlifyIdentity.js";
+} from "../lib/useAdminSession.js";
 
 function slugify(text) {
   return text
@@ -18,7 +20,7 @@ function slugify(text) {
 }
 
 export default function StoriesAdmin() {
-  const { user, ready } = useNetlifyIdentity();
+  const { user, ready } = useAdminSession();
 
   return (
     <>
@@ -45,15 +47,7 @@ export default function StoriesAdmin() {
           {!ready ? (
             <p className="mono">Loading…</p>
           ) : !user ? (
-            <div className="admin-gate">
-              <p>Log in with your invited team account to manage stories.</p>
-              <button
-                className="btn btn-primary"
-                onClick={() => window.netlifyIdentity.open("login")}
-              >
-                Log in
-              </button>
-            </div>
+            <AdminLogin />
           ) : (
             <AdminPanel user={user} />
           )}
@@ -83,7 +77,7 @@ function AdminPanel({ user }) {
 
     try {
       const token = await getIdentityToken();
-      const res = await fetch("/.netlify/functions/stories-reorder", {
+      const res = await fetch("/api/legacy?op=stories-reorder", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -116,7 +110,7 @@ function AdminPanel({ user }) {
     setError("");
     try {
       const token = await getIdentityToken();
-      const res = await fetch("/.netlify/functions/stories-delete", {
+      const res = await fetch("/api/legacy?op=stories-delete", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -140,7 +134,7 @@ function AdminPanel({ user }) {
         <span>Logged in as {user.email}</span>
         <button
           className="admin-logout"
-          onClick={() => window.netlifyIdentity.logout()}
+          onClick={() => adminLogout()}
         >
           Log out
         </button>
@@ -406,7 +400,7 @@ function NewStoryForm({ onPublished }) {
 
     try {
       const token = await getIdentityToken();
-      const res = await fetch("/.netlify/functions/stories-publish", {
+      const res = await fetch("/api/legacy?op=stories-publish", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -599,7 +593,7 @@ function EditStoryForm({ story, onSaved, onCancel }) {
 
     try {
       const token = await getIdentityToken();
-      const res = await fetch("/.netlify/functions/stories-update", {
+      const res = await fetch("/api/legacy?op=stories-update", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

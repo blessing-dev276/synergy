@@ -48,7 +48,7 @@ export function trackTikTok(event, { email, phone, ...properties } = {}) {
   }
 
   if (SERVER_TRACKED_EVENTS.has(event) && typeof fetch === "function") {
-    fetch("/.netlify/functions/tiktok-event", {
+    fetch("/api/legacy?op=tiktok-event", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       keepalive: true,

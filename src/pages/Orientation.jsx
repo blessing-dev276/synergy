@@ -44,6 +44,7 @@ export default function Orientation(){
   const [consent,setConsent]=useState(false);
   const [sending,setSending]=useState(false);
   const [sent,setSent]=useState(false);
+  const [emailSent,setEmailSent]=useState(false);
   const [error,setError]=useState("");
   const [botcheck,setBotcheck]=useState("");
   function change(k,v){setForm(prev=>({...prev,[k]:v}));setError("");}
@@ -57,10 +58,16 @@ export default function Orientation(){
     }
     setSending(true);setError("");
     try{
-      if(!SITE.web3formsAccessKey)throw Error("Email not configured");
+      const saved=await fetch("/api/prospects",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...form,source:"orientation",sponsor,video:ended?"Playback reached the end":"Self-reported watched",consent,botcheck})});
+      const result=await saved.json();
+      if(!saved.ok||!result.saved)throw Error(result.error||"Could not save feedback");
+      setSent(true);
+      if(!SITE.web3formsAccessKey)return;
+      try {
       const r=await fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({access_key:SITE.web3formsAccessKey,subject:"Synergy orientation feedback: "+form.decision,from_name:"SynergyTeam orientation",...form,sponsor,message:feedback,botcheck:""})});
       const result=await r.json();
-      setSent(r.ok&&result.success===true);
+      setEmailSent(r.ok&&result.success===true);
+      }catch{setEmailSent(false);}
     }catch{setSent(false);}
     finally{setSending(false);advance(3);}
   }
@@ -96,8 +103,8 @@ export default function Orientation(){
       </form>}
       {step===3&&<div className="form-card orientation-card">
         <div className="eyebrow">Step 03</div><h2>{sent?"Thank you for sharing your feedback.":"Your feedback is ready to send."}</h2>
-        <p role="status">{sent?"Your responses were accepted by our email submission service.":"Email delivery could not be confirmed. Send your prepared feedback on WhatsApp."}</p>
-        <h3>{form.decision}</h3><p>{form.decision===choices[0]?"Complete your application and discuss the next training session with your mentor.":form.decision===choices[1]?"Message the team to arrange a conversation.":"Take the time you need. Contact your mentor whenever you are ready."}</p>
+        <p role="status">{sent?"Your feedback was securely saved for the team.":"Your feedback could not be saved. Send your prepared feedback on WhatsApp."}</p>
+        {sent&&emailSent&&<p className="orientation-small">Email notification was also accepted.</p>}<h3>{form.decision}</h3><p>{form.decision===choices[0]?"Complete your application and discuss the next training session with your mentor.":form.decision===choices[1]?"Message the team to arrange a conversation.":"Take the time you need. Contact your mentor whenever you are ready."}</p>
         <div className="orientation-actions"><a className="btn btn-primary" href={whatsappLink(feedback)} target="_blank" rel="noreferrer">{sent?"Continue on WhatsApp":"Send feedback on WhatsApp"}</a>{form.decision===choices[0]&&<Link className="btn btn-secondary" to={"/join"+query}>Complete application</Link>}<Link className="btn btn-secondary" to="/gallery">Explore our gallery</Link></div>
         {!sent&&<p className="orientation-small">WhatsApp opens a prepared message; tap Send to deliver it.</p>}
       </div>}

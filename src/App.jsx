@@ -1,4 +1,4 @@
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import Layout from "./components/Layout.jsx";
 import Home from "./pages/Home.jsx";
 import Freelancing from "./pages/Freelancing.jsx";
@@ -10,6 +10,7 @@ import Stories from "./pages/Stories.jsx";
 import StoriesAdmin from "./pages/StoriesAdmin.jsx";
 import Join from "./pages/Join.jsx";
 import Orientation from "./pages/Orientation.jsx";
+import ProspectsAdmin from "./pages/ProspectsAdmin.jsx";
 import Refer from "./pages/Refer.jsx";
 import BusinessToolkitTool from "./pages/BusinessToolkitTool.jsx";
 import FAQ from "./pages/FAQ.jsx";
@@ -31,6 +32,8 @@ function App() {
         <Route path="/stories-admin" element={<StoriesAdmin />} />
         <Route path="/join" element={<Join />} />
         <Route path="/orientation" element={<Orientation />} />
+        <Route path="/prospects-admin" element={<ProspectsAdmin />} />
+        <Route path="/admin" element={<Navigate to="/prospects-admin" replace />} />
         <Route path="/refer" element={<Refer />} />
         <Route
           path="/business-toolkit/:slug"
