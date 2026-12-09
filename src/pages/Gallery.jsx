@@ -30,7 +30,7 @@ export default function Gallery() {
           <h1>Team Gallery</h1>
           <p className="lede">
             Photos from trainings, events, and get-togethers, a look at the team
-            behind the two tracks.
+            behind SynergyTeam.
           </p>
         </div>
       </section>
@@ -61,6 +61,7 @@ export default function Gallery() {
                       </span>
                     )}
                   </div>
+                  {event.description && <p className="gallery-event-description">{event.description}</p>}
                   <div className="gallery-grid">
                     {visiblePhotos.map((src, i) => {
                       const isLastVisible =

@@ -7,7 +7,7 @@ const REPO = process.env.GITHUB_REPO || "synergy";
 const BRANCH = process.env.GITHUB_BRANCH || "main";
 const API_BASE = `https://api.github.com/repos/${OWNER}/${REPO}`;
 
-async function githubRequest(path, options = {}) {
+export async function githubRequest(path, options = {}) {
   const res = await fetch(`${API_BASE}${path}`, {
     ...options,
     headers: {

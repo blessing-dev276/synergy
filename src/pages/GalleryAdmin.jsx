@@ -1,338 +1,55 @@
-import { useRef, useState } from "react";
-import { Link } from "react-router-dom";
-import PageMeta from "../components/PageMeta.jsx";
-import AdminLogin from "../components/AdminLogin.jsx";
-import { GALLERY_EVENTS } from "../data/gallery.js";
-import { compressImage } from "../lib/compressImage.js";
-import {
-  useAdminSession,
-  adminLogout,
-  getIdentityToken as getToken,
-} from "../lib/useAdminSession.js";
-
-const BATCH_SIZE = 4;
-
-function slugify(text) {
-  return text
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 60);
+import {useEffect,useMemo,useRef,useState} from "react";
+import {GALLERY_EVENTS} from "../data/gallery.js";
+import {compressImage} from "../lib/compressImage.js";
+const slugify=s=>s.toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,60)||"event";
+const dateNow=()=>new Date(Date.now()+3600000).toISOString().slice(0,10);
+const uid=()=>crypto.randomUUID();
+const ordered=events=>[...events].sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+async function request(payload){const r=await fetch("/api/gallery-admin",payload?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)}:{cache:"no-store"});const x=await r.json();if(!r.ok)throw Error(x.error||"Gallery request failed");return x;}
+export function GalleryManagement(){
+ const [events,setEvents]=useState(GALLERY_EVENTS),[query,setQuery]=useState(""),[dateOrder,setDateOrder]=useState("newest"),[loading,setLoading]=useState(true),[error,setError]=useState(""),[notice,setNotice]=useState(""),[draft,setDraft]=useState(null),[deleting,setDeleting]=useState(false),[confirmed,setConfirmed]=useState(false);
+ async function reload(){setLoading(true);setError("");try{const x=await request();setEvents(ordered(x.events));setConfirmed(true);}catch(e){setError(e.message);setConfirmed(false);}finally{setLoading(false);}}
+ useEffect(()=>{reload();},[]);
+ const visible=useMemo(()=>events.filter(e=>[e.title,e.date,e.description].join(" ").toLowerCase().includes(query.trim().toLowerCase())).sort((a,b)=>(dateOrder==="newest"?(b.date||"").localeCompare(a.date||""):(a.date||"").localeCompare(b.date||""))||a.title.localeCompare(b.title)),[events,query,dateOrder]);
+ function open(event){setNotice("");setDraft(event||{slug:"new",title:"",date:dateNow(),description:"",photos:[],revision:null});}
+ function finished(event){setEvents(old=>ordered([...old.filter(e=>e.slug!==event.slug),event]));setDraft(null);setNotice("Event saved to GitHub. The public gallery updates after Vercel finishes deploying.");}
+ async function remove(event){if(!confirmed||deleting||!window.confirm('Remove "'+event.title+'" from the public gallery? Original image files will be retained.'))return;setDeleting(true);setError("");try{await request({action:"delete",slug:event.slug,revision:event.revision});setEvents(old=>old.filter(e=>e.slug!==event.slug));setNotice("Event removed. The public gallery updates after the new deployment.");}catch(e){setError(e.message);}finally{setDeleting(false);}}
+ if(draft)return <EventEditor key={draft.slug} event={draft} onCancel={()=>setDraft(null)} onSaved={finished}/>;
+ return <><div className="workspace-heading"><div><div className="workspace-kicker">WEBSITE MANAGEMENT</div><h1>Gallery studio</h1><p>Organize events, update details and manage photos in one place.</p></div><div className="workspace-actions"><a className="workspace-button secondary" href="/gallery" target="_blank" rel="noreferrer">View public gallery ↗</a><button className="workspace-button" disabled={!confirmed||loading} onClick={()=>open(null)}>+ New event</button></div></div>
+ {error&&<div className="workspace-alert" role="alert">{error} <button onClick={reload}>Retry connection</button></div>}{notice&&<div className="gallery-notice" role="status">{notice}</div>}
+ <div className="workspace-panel gallery-tools"><label>Search events<input placeholder="Search by title or date" value={query} onChange={e=>setQuery(e.target.value)}/></label><label className="gallery-sort">Sort by event date<select value={dateOrder} onChange={e=>setDateOrder(e.target.value)}><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select></label><div><strong>{events.length}</strong> events · <strong>{events.reduce((n,e)=>n+e.photos.length,0)}</strong> photos</div><button className="workspace-button secondary" disabled={loading} onClick={reload}>{loading?"Refreshing…":"Refresh"}</button></div>
+ {!confirmed&&!loading&&<p className="workspace-muted">Showing the last deployed gallery. Editing requires a live GitHub connection.</p>}
+ <div className="gallery-admin-grid">{visible.map(event=><article className="gallery-admin-card" key={event.slug}><div className="gallery-admin-cover">{event.photos[0]?<img src={event.photos[0]} alt={event.title} loading="lazy"/>:<span>No photos</span>}<span>{event.photos.length} photos</span></div><div className="gallery-admin-body"><small>{event.date||"No date"}</small><h2>{event.title}</h2>{event.description&&<p>{event.description}</p>}<div className="gallery-admin-actions"><button className="workspace-button" disabled={!confirmed||deleting} onClick={()=>open(event)}>Edit event</button><button className="gallery-danger" disabled={!confirmed||deleting} onClick={()=>remove(event)}>Remove</button></div></div></article>)}</div>
+ {!visible.length&&<div className="workspace-panel workspace-empty">{loading?"Loading events…":"No events found."}</div>}</>;
 }
-
-export default function GalleryAdmin() {
-  const { user, ready } = useAdminSession();
-
-  return (
-    <>
-      <PageMeta
-        title="Gallery Admin"
-        description="Manage SynergyTeam gallery photos."
-      />
-      <section className="page-hero">
-        <div className="wrap">
-          <div className="breadcrumb">
-            <Link to="/">Home</Link> <span>/</span> <span>Gallery Admin</span>
-          </div>
-          <div className="eyebrow">Team only</div>
-          <h1>Gallery Admin</h1>
-          <p className="lede">
-            Add a new event with all its photos in one go, or remove an old one.
-          </p>
-        </div>
-      </section>
-
-      <section>
-        <div className="wrap">
-          {!ready ? (
-            <p className="mono">Loading…</p>
-          ) : !user ? (
-            <AdminLogin />
-          ) : (
-            <AdminPanel user={user} />
-          )}
-        </div>
-      </section>
-    </>
-  );
-}
-
-export function GalleryManagement(){return <><div className="workspace-heading"><div><div className="workspace-kicker">WEBSITE MANAGEMENT</div><h1>Gallery</h1><p>Publish and manage team events and photographs.</p></div><a className="workspace-button secondary" href="/gallery" target="_blank" rel="noreferrer">View public gallery ↗</a></div><div className="workspace-panel"><AdminPanel user={{email:"Administrator"}} /></div></>;}
-
-function AdminPanel({ user }) {
-  const [events, setEvents] = useState(GALLERY_EVENTS);
-  const [deletingSlug, setDeletingSlug] = useState(null);
-  const [error, setError] = useState("");
-
-  async function handleDelete(slug) {
-    if (
-      !window.confirm(
-        "Delete this event and all its photos? This can't be undone.",
-      )
-    )
-      return;
-    setDeletingSlug(slug);
-    setError("");
-    try {
-      const token = await getToken();
-      const res = await fetch("/api/legacy?op=gallery-delete", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ slug }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Delete failed");
-      setEvents((prev) => prev.filter((e) => e.slug !== slug));
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setDeletingSlug(null);
-    }
-  }
-
-  return (
-    <div className="admin-panel">
-      <div className="admin-header">
-        <span>Logged in as {user.email}</span>
-        <button
-          className="admin-logout"
-          onClick={() => adminLogout()}
-        >
-          Log out
-        </button>
-      </div>
-
-      {error && <div className="admin-error">{error}</div>}
-
-      <NewEventForm
-        onPublished={(event) => setEvents((prev) => [event, ...prev])}
-      />
-
-      <h2 className="admin-section-title">Existing events</h2>
-      {events.length === 0 ? (
-        <p className="mono">No events yet.</p>
-      ) : (
-        <div className="admin-event-list">
-          {events.map((event) => (
-            <div className="admin-event-card" key={event.slug}>
-              {event.photos[0] && (
-                <img src={event.photos[0]} alt="" loading="lazy" />
-              )}
-              <div className="admin-event-card-body">
-                <h4>{event.title}</h4>
-                <span className="mono">
-                  {event.date} · {event.photos.length} photo
-                  {event.photos.length === 1 ? "" : "s"}
-                </span>
-              </div>
-              <button
-                className="admin-delete-btn"
-                disabled={deletingSlug === event.slug}
-                onClick={() => handleDelete(event.slug)}
-              >
-                {deletingSlug === event.slug ? "Deleting…" : "Delete"}
-              </button>
-            </div>
-          ))}
-        </div>
-      )}
-      <p className="admin-note">
-        Changes here trigger a new deploy, give it a minute or two, then refresh
-        the live <Link to="/gallery">gallery page</Link> to see it.
-      </p>
-    </div>
-  );
-}
-
-function NewEventForm({ onPublished }) {
-  const [title, setTitle] = useState("");
-  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
-  const [photos, setPhotos] = useState([]); // { id, name, base64, previewUrl }
-  const [compressing, setCompressing] = useState(false);
-  const [publishing, setPublishing] = useState(false);
-  const [progress, setProgress] = useState(null); // { done, total }
-  const [error, setError] = useState("");
-  const [dragOver, setDragOver] = useState(false);
-  const fileInputRef = useRef(null);
-
-  async function addFiles(fileList) {
-    const imageFiles = Array.from(fileList).filter((f) =>
-      f.type.startsWith("image/"),
-    );
-    if (imageFiles.length === 0) return;
-    setCompressing(true);
-    setError("");
-    try {
-      const compressed = await Promise.all(
-        imageFiles.map(async (file) => {
-          const { base64, previewUrl } = await compressImage(file);
-          return {
-            id: `${Date.now()}-${Math.random()}`,
-            name: file.name,
-            base64,
-            previewUrl,
-          };
-        }),
-      );
-      setPhotos((prev) => [...prev, ...compressed]);
-    } catch {
-      setError("Couldn't read one of those files, try a different photo.");
-    } finally {
-      setCompressing(false);
-    }
-  }
-
-  function removePhoto(id) {
-    setPhotos((prev) => prev.filter((p) => p.id !== id));
-  }
-
-  async function handlePublish(e) {
-    e.preventDefault();
-    if (!title.trim() || !date || photos.length === 0) {
-      setError("Add a title, date, and at least one photo.");
-      return;
-    }
-    setPublishing(true);
-    setError("");
-    setProgress({ done: 0, total: photos.length });
-
-    const slug = `${date}-${slugify(title)}`;
-    const publicPaths = photos.map(
-      (_, i) =>
-        `/uploads/gallery/${slug}/photo-${String(i).padStart(3, "0")}.jpg`,
-    );
-
-    try {
-      for (let i = 0; i < photos.length; i += BATCH_SIZE) {
-        const batch = photos.slice(i, i + BATCH_SIZE);
-        const isLastBatch = i + BATCH_SIZE >= photos.length;
-        const token = await getToken();
-        const res = await fetch("/api/legacy?op=gallery-publish", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({
-            slug,
-            title: title.trim(),
-            date,
-            startIndex: i,
-            images: batch.map((p) => p.base64),
-            finalize: isLastBatch,
-            photos: isLastBatch ? publicPaths : undefined,
-          }),
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "Upload failed");
-        setProgress({
-          done: Math.min(i + batch.length, photos.length),
-          total: photos.length,
-        });
-      }
-
-      onPublished({ slug, title: title.trim(), date, photos: publicPaths });
-      setTitle("");
-      setPhotos([]);
-    } catch (err) {
-      setError(
-        `${err.message}, photos already uploaded are safe, just try publishing again.`,
-      );
-    } finally {
-      setPublishing(false);
-      setProgress(null);
-    }
-  }
-
-  return (
-    <form className="admin-form" onSubmit={handlePublish}>
-      <h2 className="admin-section-title">New event</h2>
-
-      <label className="admin-field">
-        <span>Event title</span>
-        <input
-          type="text"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          placeholder="2026 Team Retreat"
-          disabled={publishing}
-        />
-      </label>
-
-      <label className="admin-field">
-        <span>Date</span>
-        <input
-          type="date"
-          value={date}
-          onChange={(e) => setDate(e.target.value)}
-          disabled={publishing}
-        />
-      </label>
-
-      <div
-        className={`admin-dropzone ${dragOver ? "drag-over" : ""}`}
-        onDragOver={(e) => {
-          e.preventDefault();
-          setDragOver(true);
-        }}
-        onDragLeave={() => setDragOver(false)}
-        onDrop={(e) => {
-          e.preventDefault();
-          setDragOver(false);
-          addFiles(e.dataTransfer.files);
-        }}
-      >
-        <input
-          type="file"
-          accept="image/*"
-          multiple
-          ref={fileInputRef}
-          onChange={(e) => addFiles(e.target.files)}
-          hidden
-        />
-        <button
-          type="button"
-          className="btn btn-secondary"
-          onClick={() => fileInputRef.current.click()}
-        >
-          Choose photos
-        </button>
-        <p>or drag and drop, select as many as you like at once</p>
-        {compressing && <p className="mono">Preparing photos…</p>}
-      </div>
-
-      {photos.length > 0 && (
-        <div className="admin-photo-grid">
-          {photos.map((p) => (
-            <div className="admin-photo-thumb" key={p.id}>
-              <img src={p.previewUrl} alt={p.name} />
-              <button
-                type="button"
-                onClick={() => removePhoto(p.id)}
-                aria-label={`Remove ${p.name}`}
-              >
-                ×
-              </button>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {error && <div className="admin-error">{error}</div>}
-
-      <button
-        className="btn btn-primary"
-        type="submit"
-        disabled={publishing || photos.length === 0}
-      >
-        {publishing
-          ? `Publishing ${progress?.done ?? 0}/${progress?.total ?? photos.length}…`
-          : `Publish (${photos.length} photo${photos.length === 1 ? "" : "s"})`}
-      </button>
-    </form>
-  );
+export default GalleryManagement;
+function EventEditor({event,onCancel,onSaved}){
+ const isNew=!event.revision;
+ const [title,setTitle]=useState(event.title||""),[date,setDate]=useState(event.date||dateNow()),[description,setDescription]=useState(event.description||""),[photos,setPhotos]=useState(()=>event.photos.map(path=>({id:uid(),path,preview:path,name:path.split("/").pop()})));
+ const [busy,setBusy]=useState(false),[preparing,setPreparing]=useState(false),[error,setError]=useState(""),[progress,setProgress]=useState(""),[dragOver,setDragOver]=useState(false),[dragId,setDragId]=useState(null),[preview,setPreview]=useState(null);
+ const picker=useRef(null),replacePicker=useRef(null),replaceId=useRef(null),urls=useRef(new Set()),slugRef=useRef(isNew?null:event.slug),receipts=useRef(new Map());
+ useEffect(()=>()=>{urls.current.forEach(u=>URL.revokeObjectURL(u));},[]);
+ function revoke(p){if(p?.preview?.startsWith("blob:")){URL.revokeObjectURL(p.preview);urls.current.delete(p.preview);}}
+ function change(next){setPhotos(next);}
+ async function prepare(file){const result=await compressImage(file);if(!result.base64||result.base64.length>3000000){URL.revokeObjectURL(result.previewUrl);throw Error("Image is too large after compression. Try a smaller file.");}urls.current.add(result.previewUrl);return {id:uid(),name:file.name||"Photo",base64:result.base64,preview:result.previewUrl};}
+ async function addFiles(files){if(busy||preparing)return;const selected=Array.from(files||[]).filter(f=>f.type.startsWith("image/"));if(!selected.length){setError("Choose a valid image file.");return;}if(photos.length+selected.length>250){setError("An event can have at most 250 photos.");return;}setPreparing(true);setError("");const added=[];try{for(const f of selected)added.push(await prepare(f));setPhotos(old=>[...old,...added]);}catch(e){if(added.length)setPhotos(old=>[...old,...added]);setError(e.message||"Couldn't read a picture.");}finally{setPreparing(false);}}
+ async function replacePhoto(file,id){if(!file||busy||preparing)return;setPreparing(true);setError("");try{const next=await prepare(file);setPhotos(old=>old.map(p=>{if(p.id!==id)return p;revoke(p);return next;}));}catch(e){setError(e.message||"Couldn't replace the picture.");}finally{setPreparing(false);}}
+ function move(id,offset){setPhotos(old=>{const index=old.findIndex(p=>p.id===id),target=index+offset;if(index<0||target<0||target>=old.length)return old;const next=[...old];[next[index],next[target]]=[next[target],next[index]];return next;});}
+ function cover(id){setPhotos(old=>{const item=old.find(p=>p.id===id);return item?[item,...old.filter(p=>p.id!==id)]:old;});}
+ function dropOn(id){if(!dragId||dragId===id||busy||preparing)return;setPhotos(old=>{const from=old.findIndex(p=>p.id===dragId),to=old.findIndex(p=>p.id===id);if(from<0||to<0)return old;const next=[...old];const [item]=next.splice(from,1);next.splice(to,0,item);return next;});setDragId(null);}
+ function remove(id){setPhotos(old=>old.filter(p=>{if(p.id!==id)return true;revoke(p);return false;}));}
+ async function rotate(p){if(busy||preparing)return;setPreparing(true);setError("");try{const r=await fetch(p.preview);if(!r.ok)throw Error("Picture is not available yet. Refresh after deployment.");const bitmap=await createImageBitmap(await r.blob());const c=document.createElement("canvas");c.width=bitmap.height;c.height=bitmap.width;const ctx=c.getContext("2d");ctx.translate(c.width/2,c.height/2);ctx.rotate(Math.PI/2);ctx.drawImage(bitmap,-bitmap.width/2,-bitmap.height/2);bitmap.close();const blob=await new Promise(resolve=>c.toBlob(resolve,"image/jpeg",.9));if(!blob)throw Error("Could not rotate picture.");const next=await prepare(new File([blob],p.name||"rotated.jpg",{type:"image/jpeg"}));setPhotos(old=>old.map(x=>{if(x.id!==p.id)return x;revoke(x);return next;}));}catch(e){setError(e.message||"Rotation failed.");}finally{setPreparing(false);}}
+ function cancel(){if(!window.confirm("Discard unsaved changes?"))return;onCancel();}
+ async function save(e){e.preventDefault();if(busy||preparing)return;if(!title.trim()||!date||!photos.length){setError("Enter an event title, date and at least one photo.");return;}setBusy(true);setError("");try{const slug=slugRef.current||(slugRef.current=date+"-"+slugify(title)+"-"+uid().slice(0,8));const saved=[];const total=photos.filter(p=>!p.path).length;let n=0;for(const p of photos){if(p.path){saved.push({path:p.path});continue;}setProgress("Preparing photo "+(++n)+" of "+total+"…");let uploaded=receipts.current.get(p.id);if(!uploaded){uploaded=await request({action:"stage",slug,base64:p.base64});receipts.current.set(p.id,uploaded);}saved.push(uploaded);}setProgress("Saving event and photo order…");const x=await request({action:"save",slug,revision:event.revision||null,title,date,description,photos:saved});onSaved(x.event);}catch(e){setError(e.message+" Your edits are still here; retry after resolving the error.");}finally{setBusy(false);setProgress("");}}
+ const locked=busy||preparing;
+ return <><div className="workspace-heading"><div><div className="workspace-kicker">GALLERY STUDIO / {isNew?"NEW EVENT":"EDIT EVENT"}</div><h1>{isNew?"Create event":"Edit event"}</h1><p>{isNew?"Create a gallery event and add its photographs.":"Update the existing event without deleting or recreating it."}</p></div><button className="workspace-button secondary" disabled={locked} onClick={cancel}>← Back to gallery</button></div>
+ <form onSubmit={save}><div className="workspace-panel"><div className="workspace-panel-head"><div><h2>Event details</h2><p>Title, date and optional caption shown on the public gallery.</p></div></div><div className="gallery-editor-fields"><label>Event title<input required maxLength={160} disabled={locked} value={title} onChange={e=>setTitle(e.target.value)} placeholder="Team training, retreat or recognition"/></label><label>Date<input required type="date" value={date} disabled={locked} onChange={e=>setDate(e.target.value)}/></label><label className="gallery-full">Description (optional)<textarea maxLength={2000} disabled={locked} value={description} onChange={e=>setDescription(e.target.value)} placeholder="What happened at this event?"/></label></div></div>
+ <div className="workspace-panel"><div className="workspace-panel-head"><div><h2>Pictures · {photos.length}</h2><p>First picture is the cover. Drag photos to reorder, or use the arrow buttons.</p></div><button type="button" className="workspace-button secondary" disabled={locked} onClick={()=>picker.current.click()}>+ Add photos</button></div>
+ <input hidden ref={picker} type="file" accept="image/*" multiple onChange={e=>{addFiles(e.target.files);e.target.value="";}}/><input hidden ref={replacePicker} type="file" accept="image/*" onChange={e=>{replacePhoto(e.target.files?.[0],replaceId.current);e.target.value="";}}/>
+ <div className={"gallery-upload"+(dragOver?" drag-over":"")} onDragOver={e=>{e.preventDefault();if(!locked)setDragOver(true);}} onDragLeave={()=>setDragOver(false)} onDrop={e=>{e.preventDefault();setDragOver(false);addFiles(e.dataTransfer.files);}}><button type="button" className="workspace-text-button" disabled={locked} onClick={()=>picker.current.click()}>{preparing?"Preparing pictures…":"Click to upload or drop pictures here"}</button><span>Multiple files supported · automatically optimized for the web</span></div>
+ <div className="gallery-editor-grid">{photos.map((p,i)=><article className="gallery-edit-photo" key={p.id} draggable={!locked} onDragStart={e=>{setDragId(p.id);e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",p.id);}} onDragEnd={()=>setDragId(null)} onDragOver={e=>{if(dragId)e.preventDefault();}} onDrop={e=>{if(dragId){e.preventDefault();e.stopPropagation();dropOn(p.id);}}}><button type="button" className="gallery-preview-button" onClick={()=>setPreview(p.preview)} aria-label={"Preview photo "+(i+1)}><img src={p.preview} alt={"Event photo "+(i+1)}/>{i===0&&<span>Cover photo</span>}</button><div className="gallery-photo-meta"><strong>Photo {i+1}</strong>{!p.path&&<small>New / edited</small>}</div><div className="gallery-photo-controls"><button type="button" disabled={locked||i===0} onClick={()=>move(p.id,-1)} aria-label="Move earlier">←</button><button type="button" disabled={locked||i===photos.length-1} onClick={()=>move(p.id,1)} aria-label="Move later">→</button><button type="button" disabled={locked||i===0} onClick={()=>cover(p.id)}>Set cover</button><button type="button" disabled={locked} onClick={()=>rotate(p)}>Rotate</button><button type="button" disabled={locked} onClick={()=>{replaceId.current=p.id;replacePicker.current.click();}}>Replace</button><button type="button" className="gallery-danger" disabled={locked} onClick={()=>remove(p.id)}>Remove</button></div></article>)}</div>
+ {!photos.length&&<div className="workspace-empty">Add photos to get started.</div>}</div>
+ {error&&<div className="workspace-alert" role="alert">{error}</div>}
+ <div className="workspace-panel gallery-savebar"><div><strong>{progress||"Ready to save?"}</strong><p>Saving creates one GitHub commit and triggers a Vercel deployment. Removed pictures are taken out of the gallery; original files remain in the repository.</p></div><button type="button" className="workspace-button secondary" disabled={locked} onClick={cancel}>Cancel</button><button className="workspace-button" type="submit" disabled={locked||!photos.length}>{busy?"Saving…":isNew?"Publish event":"Save changes"}</button></div></form>
+ {preview&&<div className="gallery-editor-lightbox" role="dialog" aria-modal="true" aria-label="Photo preview" onClick={()=>setPreview(null)}><button type="button" onClick={()=>setPreview(null)} autoFocus>Close ×</button><img src={preview} alt="Full photo preview" onClick={e=>e.stopPropagation()}/></div>}</>;
 }

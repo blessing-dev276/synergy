@@ -17,4 +17,4 @@ export const GALLERY_EVENTS = Object.entries(modules)
     return { slug, ...data };
   })
   .filter((event) => Array.isArray(event.photos) && event.photos.length > 0)
-  .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+  .sort((a, b) => (b.date || "").localeCompare(a.date || "") || (a.title || "").localeCompare(b.title || ""));
