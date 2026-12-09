@@ -57,6 +57,8 @@ export default function StoriesAdmin() {
   );
 }
 
+export function StoriesManagement(){return <><div className="workspace-heading"><div><div className="workspace-kicker">WEBSITE MANAGEMENT</div><h1>Success stories</h1><p>Publish, edit, reorder and manage member stories.</p></div><a className="workspace-button secondary" href="/stories" target="_blank" rel="noreferrer">View public stories ↗</a></div><div className="workspace-panel"><AdminPanel user={{email:"Administrator"}} /></div></>;}
+
 function AdminPanel({ user }) {
   const [stories, setStories] = useState(STORIES);
   const [deletingSlug, setDeletingSlug] = useState(null);

@@ -20,7 +20,7 @@ export default async function handler(req,res){
       if(record.name.length<2||record.phone.replace(/\D/g,"").length<7||!["orientation","application"].includes(record.source))return json(res,400,{error:"Name and valid phone required"});
       if(record.source==="orientation"&&(!record.understanding||!record.standout||!record.interest||!record.goal||!record.timing||!record.decision||!record.location))return json(res,400,{error:"Complete the orientation feedback"});
       const status=record.decision==="I'm ready to get started"?"Ready to start":record.decision==="I'd like to speak with a mentor"?"Mentor call":record.decision==="I'm still considering it"?"Considering":"New";
-      const now=new Date().toISOString();const newRecord={...record,id:randomUUID(),status,notes:"",createdAt:now,updatedAt:now};
+      const now=new Date().toISOString();const newRecord={...record,id:randomUUID(),status,notes:"",assignedTo:"",followUpDate:"",createdAt:now,updatedAt:now};
       await write(newRecord);return json(res,201,{saved:true,id:newRecord.id});
     }
     if(req.method==="GET"){
@@ -33,7 +33,8 @@ export default async function handler(req,res){
     if(!b||!validId(b.id)||!statuses.includes(b.status))return json(res,400,{error:"Invalid update"});
     const record=await read(pathname(b.id));if(!record)return json(res,404,{error:"Prospect not found"});
     if(b.updatedAt!==record.updatedAt)return json(res,409,{error:"This record changed. Refresh and try again."});
-    const updated={...record,status:b.status,notes:sanitize(b.notes,4000),updatedAt:new Date().toISOString()};
+    if(b.followUpDate!==undefined&&b.followUpDate!==""&&!(typeof b.followUpDate==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(b.followUpDate)&&!Number.isNaN(Date.parse(b.followUpDate))&&new Date(b.followUpDate).toISOString().slice(0,10)===b.followUpDate))return json(res,400,{error:"Invalid follow-up date"});
+    const updated={...record,status:b.status,notes:sanitize(b.notes,4000),assignedTo:b.assignedTo===undefined?(record.assignedTo||""):sanitize(b.assignedTo,120),followUpDate:b.followUpDate===undefined?(record.followUpDate||""):b.followUpDate,updatedAt:new Date().toISOString()};
     await write(updated,true);return json(res,200,{record:updated});
   }catch{ return json(res,503,{error:"Prospect storage unavailable. Try again."}); }
 }

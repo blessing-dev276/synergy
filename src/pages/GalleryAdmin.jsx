@@ -58,6 +58,8 @@ export default function GalleryAdmin() {
   );
 }
 
+export function GalleryManagement(){return <><div className="workspace-heading"><div><div className="workspace-kicker">WEBSITE MANAGEMENT</div><h1>Gallery</h1><p>Publish and manage team events and photographs.</p></div><a className="workspace-button secondary" href="/gallery" target="_blank" rel="noreferrer">View public gallery ↗</a></div><div className="workspace-panel"><AdminPanel user={{email:"Administrator"}} /></div></>;}
+
 function AdminPanel({ user }) {
   const [events, setEvents] = useState(GALLERY_EVENTS);
   const [deletingSlug, setDeletingSlug] = useState(null);

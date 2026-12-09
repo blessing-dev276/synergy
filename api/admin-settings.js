@@ -1,0 +1,2 @@
+import {authenticated,configured,json} from "../server/auth.js";
+export default async function handler(req,res){if(req.method!=="GET")return json(res,405,{error:"Method not allowed"});if(!authenticated(req))return json(res,401,{error:"Login required"});return json(res,200,{storage:Boolean(process.env.BLOB_READ_WRITE_TOKEN),admin:configured(),video:Boolean(process.env.VITE_ORIENTATION_VIDEO_URL),github:Boolean(process.env.GITHUB_TOKEN),tiktok:Boolean(process.env.TIKTOK_ACCESS_TOKEN)});}
