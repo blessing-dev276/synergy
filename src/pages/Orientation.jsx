@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link } from "react-router-dom";
 import PageMeta from "../components/PageMeta.jsx";
 import { SITE } from "../data/site.js";
 import { whatsappLink } from "../lib/whatsapp.js";
@@ -34,9 +34,6 @@ function videoSource(raw) {
 const video=videoSource(import.meta.env.VITE_ORIENTATION_VIDEO_URL);
 
 export default function Orientation(){
-  const [params]=useSearchParams();
-  const sponsor=(params.get("ref")||"").trim().slice(0,120);
-  const query=sponsor?"?ref="+encodeURIComponent(sponsor):"";
   const [step,setStep]=useState(1);
   const [form,setForm]=useState({});
   const [watched,setWatched]=useState(false);
@@ -49,7 +46,7 @@ export default function Orientation(){
   const [botcheck,setBotcheck]=useState("");
   function change(k,v){setForm(prev=>({...prev,[k]:v}));setError("");}
   function advance(n){setStep(n);window.scrollTo({top:0,behavior:"smooth"});}
-  const feedback=["SynergyTeam orientation feedback",sponsor&&"Sponsor: "+sponsor,...fields.map(([k,label])=>label+": "+(form[k]||"Not provided")),"Video: "+(ended?"Playback reached the end":"Self-reported watched")].filter(Boolean).join("\n");
+  const feedback=["SynergyTeam orientation feedback",...fields.map(([k,label])=>label+": "+(form[k]||"Not provided")),"Video: "+(ended?"Playback reached the end":"Self-reported watched")].filter(Boolean).join("\n");
   async function submit(e){
     e.preventDefault();
     if(sending||botcheck)return;
@@ -58,13 +55,13 @@ export default function Orientation(){
     }
     setSending(true);setError("");
     try{
-      const saved=await fetch("/api/prospects",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...form,source:"orientation",sponsor,video:ended?"Playback reached the end":"Self-reported watched",consent,botcheck})});
+      const saved=await fetch("/api/prospects",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...form,source:"orientation",video:ended?"Playback reached the end":"Self-reported watched",consent,botcheck})});
       const result=await saved.json();
       if(!saved.ok||!result.saved)throw Error(result.error||"Could not save feedback");
       setSent(true);
       if(!SITE.web3formsAccessKey)return;
       try {
-      const r=await fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({access_key:SITE.web3formsAccessKey,subject:"Synergy orientation feedback: "+form.decision,from_name:"SynergyTeam orientation",...form,sponsor,message:feedback,botcheck:""})});
+      const r=await fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({access_key:SITE.web3formsAccessKey,subject:"Synergy orientation feedback: "+form.decision,from_name:"SynergyTeam orientation",...form,message:feedback,botcheck:""})});
       const result=await r.json();
       setEmailSent(r.ok&&result.success===true);
       }catch{setEmailSent(false);}
@@ -77,7 +74,7 @@ export default function Orientation(){
       <div className="eyebrow on-dark">SynergyTeam · Business Orientation</div>
       <h1>Understand the opportunity. <span>Choose your next step.</span></h1>
       <p>Learn how our training, mentorship and business community work before deciding whether to join.</p>
-      {sponsor&&<p>Referred by <strong>{sponsor}</strong></p>}
+
     </div></section>
     <section className="orientation-body"><div className="wrap orientation-wrap">
       <ol className="orientation-progress" aria-label="Orientation steps">
@@ -85,7 +82,7 @@ export default function Orientation(){
       </ol>
       {step===1&&<div className="form-card orientation-card">
         <div className="eyebrow">Step 01</div><h2>Watch the business orientation</h2><p>Pay attention to how we work, how we support members and what is expected of you.</p>
-        {video?<div className="orientation-player">{video.type==="video"?<video src={video.url} controls playsInline preload="metadata" onEnded={()=>{setEnded(true);setWatched(true);}}/>:<iframe src={video.url} title="SynergyTeam business orientation" allow="encrypted-media; picture-in-picture; fullscreen" allowFullScreen loading="lazy"/>}</div>:<div className="orientation-placeholder"><h3>Request the orientation video</h3><p>The video is not embedded yet. Ask your mentor for it, then return to share your feedback.</p><a className="btn btn-primary" href={whatsappLink("Hi SynergyTeam, please send me the business orientation video."+(sponsor?" Referred by "+sponsor:""))} target="_blank" rel="noreferrer">Request on WhatsApp</a></div>}
+        {video?<div className="orientation-player">{video.type==="video"?<video src={video.url} controls playsInline preload="metadata" onEnded={()=>{setEnded(true);setWatched(true);}}/>:<iframe src={video.url} title="SynergyTeam business orientation" allow="encrypted-media; picture-in-picture; fullscreen" allowFullScreen loading="lazy"/>}</div>:<div className="orientation-placeholder"><h3>Request the orientation video</h3><p>The video is not embedded yet. Ask your mentor for it, then return to share your feedback.</p><a className="btn btn-primary" href={whatsappLink("Hi SynergyTeam, please send me the business orientation video.")} target="_blank" rel="noreferrer">Request on WhatsApp</a></div>}
         <label className="checkbox-row"><input type="checkbox" checked={watched} onChange={e=>setWatched(e.target.checked)}/><span>I have watched the business orientation video.</span></label>
         <button className="btn btn-primary btn-block" disabled={!watched} onClick={()=>advance(2)}>Continue to feedback →</button>
         <p className="orientation-small">Physical training is around LAUTECH, Ogbomoso. Outside Ogbomoso? Ask for an orientation call.</p>
@@ -105,7 +102,7 @@ export default function Orientation(){
         <div className="eyebrow">Step 03</div><h2>{sent?"Thank you for sharing your feedback.":"Your feedback is ready to send."}</h2>
         <p role="status">{sent?"Your feedback was securely saved for the team.":"Your feedback could not be saved. Send your prepared feedback on WhatsApp."}</p>
         {sent&&emailSent&&<p className="orientation-small">Email notification was also accepted.</p>}<h3>{form.decision}</h3><p>{form.decision===choices[0]?"Complete your application and discuss the next training session with your mentor.":form.decision===choices[1]?"Message the team to arrange a conversation.":"Take the time you need. Contact your mentor whenever you are ready."}</p>
-        <div className="orientation-actions"><a className="btn btn-primary" href={whatsappLink(feedback)} target="_blank" rel="noreferrer">{sent?"Continue on WhatsApp":"Send feedback on WhatsApp"}</a>{form.decision===choices[0]&&<Link className="btn btn-secondary" to={"/join"+query}>Complete application</Link>}<Link className="btn btn-secondary" to="/gallery">Explore our gallery</Link></div>
+        <div className="orientation-actions"><a className="btn btn-primary" href={whatsappLink(feedback)} target="_blank" rel="noreferrer">{sent?"Continue on WhatsApp":"Send feedback on WhatsApp"}</a>{form.decision===choices[0]&&<Link className="btn btn-secondary" to="/join">Complete application</Link>}<Link className="btn btn-secondary" to="/gallery">Explore our gallery</Link></div>
         {!sent&&<p className="orientation-small">WhatsApp opens a prepared message; tap Send to deliver it.</p>}
       </div>}
       <p className="orientation-small">No obligation to join. Make an informed decision at your own pace.</p>

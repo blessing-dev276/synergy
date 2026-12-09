@@ -15,9 +15,6 @@ function initialTrack(searchParams) {
 
 export default function Join() {
   const [searchParams] = useSearchParams();
-  // Referral members generate links like /join?ref=Jane%20Doe from /refer,
-  // whoever applies through it has that name sent along as their sponsor.
-  const sponsor = searchParams.get("ref")?.trim() || "";
   const [form, setForm] = useState(() => ({
     name: "",
     phone: "",
@@ -74,7 +71,7 @@ export default function Join() {
       `Phone: ${form.phone}`,
       form.email && `Email: ${form.email}`,
       form.location && `Location: ${form.location}`,
-      sponsor && `Sponsor: ${sponsor}`,
+
       `Track: ${selectedTrackLabel}`,
       form.track === "network-marketing" &&
         `Financing network marketing via: ${form.financeNote}`,
@@ -108,10 +105,10 @@ export default function Join() {
     );
 
     setSubmitting(true);
-    fetch("/api/prospects", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...form,source:"application",sponsor,interest:selectedTrackLabel,statusOfApplicant:form.status})}).catch(()=>{});
+    fetch("/api/prospects", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...form,source:"application",interest:selectedTrackLabel,statusOfApplicant:form.status})}).catch(()=>{});
 
     if (SITE.web3formsAccessKey) {
-      submitToWeb3Forms(form, selectedTrackLabel, sponsor)
+      submitToWeb3Forms(form, selectedTrackLabel)
         .then(({ sent }) => {
           setSubmitNote(
             sent
@@ -196,10 +193,7 @@ export default function Join() {
           </div>
           <div className="eyebrow">Let's get you onboarded</div>
           <h1>Apply to join SynergyTeam.</h1>
-          <p className="lede">New here? <Link to={"/orientation" + (sponsor ? "?ref=" + encodeURIComponent(sponsor) : "")}>Watch the business orientation first.</Link></p>
-          {sponsor && (
-            <p className="lede">Referred by <strong>{sponsor}</strong>.</p>
-          )}
+          <p className="lede">New here? <Link to="/orientation">Watch the business orientation first.</Link></p>
         </div>
       </section>
 

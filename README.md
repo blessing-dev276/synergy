@@ -108,52 +108,6 @@ file in `content/stories/`, images land in `public/uploads/stories/`, and the
 commit is made by `netlify/functions/stories-publish.js` /
 `stories-update.js` / `stories-delete.js`.
 
-## Referral links (`/refer`)
-
-Members unlock **`/refer`** with a shared passcode (not Netlify Identity, so
-grabbing a referral link never also opens `/gallery-admin` or
-`/stories-admin`), type in their name, and get a personal link like
-`yoursite.com/join?ref=Jane%20Doe`, with **Copy link** and **Share on
-WhatsApp** buttons. Whoever applies through that link has "Referred by Jane
-Doe" shown on the Join page and included in both the WhatsApp message and the
-email notification (`sponsor` field), so you always know who sent you a given
-applicant. There's no member database, the name is just whatever they typed
-in, remembered on their device (`localStorage`) so they don't re-enter it
-every visit.
-
-The passcode itself is verified server-side by
-`netlify/functions/refer-auth.js`, it's never shipped in the front-end
-bundle.
-
-### One-time setup (do this once, on the deployed site)
-
-1. Pick a passcode (anything, it's just a shared secret you hand out, not a
-   per-person login).
-2. In Netlify, **Site settings → Environment variables → Add a variable** —
-   name `REFER_PASSCODE`, value the passcode from step 1. Redeploy the site
-   once so the function picks it up.
-3. Share the passcode with your team members directly (WhatsApp, etc.), along
-   with `yoursite.com/refer`. They enter their name and the passcode once.
-
-To revoke access for everyone at once, change `REFER_PASSCODE` in Netlify and
-redeploy, anyone still using the old one is locked out until you give them
-the new one.
-
-### The `refer.synergyteamm.com` subdomain
-
-This is one site, not two, `/refer` is just a route on it. `public/_redirects`
-already has a host-aware rule sending `refer.synergyteamm.com/*` to
-`synergyteamm.com/refer`, so the only steps left are DNS + Netlify, both need
-your access, not code:
-
-1. At your DNS provider, add a `CNAME` record: `refer` → your Netlify site's
-   default domain (e.g. `yoursite.netlify.app`).
-2. In Netlify, **Site settings → Domain management → Add a domain alias** —
-   enter `refer.synergyteamm.com`, verify it.
-
-Once that's verified, visiting `refer.synergyteamm.com` redirects straight to
-the `/refer` login/dashboard.
-
 ## TikTok ad tracking
 
 The TikTok Pixel (client-side) is already wired into `index.html` and fires
@@ -169,13 +123,13 @@ browser blocks the client-side pixel.
    pixel (`D9IJSEBC77U84G6G804G`), the "Implement Events API" panel has a
    **Generate access token** button. TikTok only shows it once, copy it
    immediately.
-2. In Netlify, **Site settings → Environment variables → Add a variable** —
+2. In Vercel, **Project Settings → Environment Variables** —
    name `TIKTOK_ACCESS_TOKEN`, value the token from step 1. Redeploy the site
    once so the function picks it up.
 
 This token is a write credential for your TikTok ad account, treat it like a
 password: never put it in front-end code (`src/`) or commit it to the repo,
-only ever in the Netlify environment variable above.
+only ever in a server-side Vercel environment variable. The browser pixel works without this token; server-side conversion relay is optional.
 
 ## Deployment
 
@@ -185,4 +139,4 @@ publish directory `dist`, already set in `netlify.toml`, so the defaults
 just work.
 
 ## Vercel administration
-Private prospect records live in a connected **private** Vercel Blob store (BLOB_READ_WRITE_TOKEN). Dashboard: /prospects-admin. Gallery and stories keep using public Git content; never put prospect records in GitHub. Set SYNERGY_ADMIN_PASSWORD (16+ characters, high entropy), GITHUB_TOKEN (fine-grained Contents read/write for this repo only), REFER_PASSCODE, and TIKTOK_ACCESS_TOKEN in Vercel production environment settings, then redeploy. VITE_ORIENTATION_VIDEO_URL is a publicly shareable video URL, not a secret. Legacy Netlify handlers are invoked through authenticated /api/legacy; Netlify Identity is no longer needed for the custom admin screens. The Decap CMS /admin path redirects to the private dashboard. Existing admin content stays in place.
+Private prospect records live in a connected **private** Vercel Blob store (BLOB_READ_WRITE_TOKEN). Dashboard: /prospects-admin. Gallery and stories keep using public Git content; never put prospect records in GitHub. Set SYNERGY_ADMIN_PASSWORD (16+ characters, high entropy), GITHUB_TOKEN (fine-grained Contents read/write for this repo only) and optionally TIKTOK_ACCESS_TOKEN in Vercel production environment settings, then redeploy. VITE_ORIENTATION_VIDEO_URL is a publicly shareable video URL, not a secret. Legacy Netlify handlers are invoked through authenticated /api/legacy; Netlify Identity is no longer needed for the custom admin screens. The Decap CMS /admin path redirects to the private dashboard. Existing admin content stays in place.

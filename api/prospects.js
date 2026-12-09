@@ -3,7 +3,7 @@ import { put, get, list } from "@vercel/blob";
 import { authenticated, sameOrigin, body, json } from "../server/auth.js";
 const PREFIX="prospects/";
 const statuses=["New","Ready to start","Mentor call","Considering","Contacted","Qualified","Onboarded","Not proceeding"];
-const fields=["name","phone","email","location","sponsor","understanding","standout","interest","goal","concerns","timing","decision","source","video","statusOfApplicant","message"];
+const fields=["name","phone","email","location","understanding","standout","interest","goal","concerns","timing","decision","source","video","statusOfApplicant","message"];
 function sanitize(value,n=1200){return typeof value==="string"?value.trim().slice(0,n):"";}
 function pathname(id){return PREFIX+id+".json";}
 function validId(id){return typeof id==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(id);}
@@ -16,7 +16,7 @@ export default async function handler(req,res){
   try{
     if(req.method==="POST"){
       const b=body(req);if(!b||b.botcheck||b.consent!==true)return json(res,400,{error:"Invalid submission"});
-      const record=Object.fromEntries(fields.map(k=>[k,sanitize(b[k],k==="name"||k==="phone"||k==="sponsor"?120:1200)]));
+      const record=Object.fromEntries(fields.map(k=>[k,sanitize(b[k],k==="name"||k==="phone"?120:1200)]));
       if(record.name.length<2||record.phone.replace(/\D/g,"").length<7||!["orientation","application"].includes(record.source))return json(res,400,{error:"Name and valid phone required"});
       if(record.source==="orientation"&&(!record.understanding||!record.standout||!record.interest||!record.goal||!record.timing||!record.decision||!record.location))return json(res,400,{error:"Complete the orientation feedback"});
       const status=record.decision==="I'm ready to get started"?"Ready to start":record.decision==="I'd like to speak with a mentor"?"Mentor call":record.decision==="I'm still considering it"?"Considering":"New";

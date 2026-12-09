@@ -11,7 +11,6 @@ import StoriesAdmin from "./pages/StoriesAdmin.jsx";
 import Join from "./pages/Join.jsx";
 import Orientation from "./pages/Orientation.jsx";
 import ProspectsAdmin from "./pages/ProspectsAdmin.jsx";
-import Refer from "./pages/Refer.jsx";
 import BusinessToolkitTool from "./pages/BusinessToolkitTool.jsx";
 import FAQ from "./pages/FAQ.jsx";
 import Disclaimer from "./pages/Disclaimer.jsx";
@@ -34,7 +33,7 @@ function App() {
         <Route path="/orientation" element={<Orientation />} />
         <Route path="/prospects-admin" element={<ProspectsAdmin />} />
         <Route path="/admin" element={<Navigate to="/prospects-admin" replace />} />
-        <Route path="/refer" element={<Refer />} />
+        <Route path="/refer" element={<Navigate to="/orientation" replace />} />
         <Route
           path="/business-toolkit/:slug"
           element={<BusinessToolkitTool />}
