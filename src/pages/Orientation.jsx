@@ -1,4 +1,5 @@
 import { useState } from "react";
+import MuxPlayer from "@mux/mux-player-react/lazy";
 import { Link } from "react-router-dom";
 import PageMeta from "../components/PageMeta.jsx";
 import { SITE } from "../data/site.js";
@@ -19,6 +20,10 @@ function videoSource(raw) {
     const u=new URL(raw);
     if(u.protocol!=="https:")return null;
     const h=u.hostname.toLowerCase();
+    if(h==="player.mux.com"){
+      const id=u.pathname.match(/^\/([a-zA-Z0-9_-]+)\/?$/)?.[1];
+      if(id)return {type:"mux",id};
+    }
     if(h==="youtu.be" || ["youtube.com","www.youtube.com","m.youtube.com","www.youtube-nocookie.com"].includes(h)){
       const id=h==="youtu.be"?u.pathname.split("/")[1]:u.searchParams.get("v")||u.pathname.match(/^\/(?:embed|shorts)\/([^/]+)/)?.[1];
       if(id&&/^[\w-]{11}$/.test(id))return {type:"embed",url:"https://www.youtube-nocookie.com/embed/"+id};
@@ -38,6 +43,7 @@ export default function Orientation(){
   const [form,setForm]=useState({});
   const [watched,setWatched]=useState(false);
   const [ended,setEnded]=useState(false);
+  const [playerError,setPlayerError]=useState(false);
   const [consent,setConsent]=useState(false);
   const [sending,setSending]=useState(false);
   const [sent,setSent]=useState(false);
@@ -82,7 +88,9 @@ export default function Orientation(){
       </ol>
       {step===1&&<div className="form-card orientation-card">
         <div className="eyebrow">Step 01</div><h2>Watch the business orientation</h2><p>Pay attention to how we work, how we support members and what is expected of you.</p>
-        {video?<div className="orientation-player">{video.type==="video"?<video src={video.url} controls playsInline preload="metadata" onEnded={()=>{setEnded(true);setWatched(true);}}/>:<iframe src={video.url} title="SynergyTeam business orientation" allow="encrypted-media; picture-in-picture; fullscreen" allowFullScreen loading="lazy"/>}</div>:<div className="orientation-placeholder"><h3>Request the orientation video</h3><p>The video is not embedded yet. Ask your mentor for it, then return to share your feedback.</p><a className="btn btn-primary" href={whatsappLink("Hi SynergyTeam, please send me the business orientation video.")} target="_blank" rel="noreferrer">Request on WhatsApp</a></div>}
+        {video?<div className="orientation-player">{video.type==="mux"?<MuxPlayer playbackId={video.id} streamType="on-demand" loading="page" preload="metadata" metadata={{video_title:"SynergyTeam Business Orientation"}} onEnded={()=>{setEnded(true);setWatched(true);}} onError={()=>setPlayerError(true)} onPlaying={()=>setPlayerError(false)} style={{width:"100%",height:"100%"}}/>:video.type==="video"?<video src={video.url} controls playsInline preload="metadata" onEnded={()=>{setEnded(true);setWatched(true);}}/>:<iframe src={video.url} title="SynergyTeam business orientation" allow="encrypted-media; picture-in-picture; fullscreen" allowFullScreen loading="lazy"/>}</div>:<div className="orientation-placeholder"><h3>Request the orientation video</h3><p>The video is not embedded yet. Ask your mentor for it, then return to share your feedback.</p><a className="btn btn-primary" href={whatsappLink("Hi SynergyTeam, please send me the business orientation video.")} target="_blank" rel="noreferrer">Request on WhatsApp</a></div>}
+        {playerError&&video?.type==="mux"&&<p role="alert" className="orientation-small">Video not loading? <a href={"https://player.mux.com/"+video.id} target="_blank" rel="noreferrer">Open the video directly</a> and return here afterwards.</p>}
+        {ended&&<p role="status" className="orientation-small">Playback reached the end. You can continue to feedback.</p>}
         <label className="checkbox-row"><input type="checkbox" checked={watched} onChange={e=>setWatched(e.target.checked)}/><span>I have watched the business orientation video.</span></label>
         <button className="btn btn-primary btn-block" disabled={!watched} onClick={()=>advance(2)}>Continue to feedback →</button>
         <p className="orientation-small">Physical training is around LAUTECH, Ogbomoso. Outside Ogbomoso? Ask for an orientation call.</p>

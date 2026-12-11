@@ -40,7 +40,7 @@ export default function Privacy() {
 
             <h2>Cookies &amp; tracking</h2>
             <p>
-              This site uses the TikTok advertising pixel for visitor and conversion measurement. Embedded orientation videos may use third-party services such as YouTube or Google Drive. Your browser settings can limit cookies and tracking.
+              This site uses the TikTok advertising pixel for visitor and conversion measurement. Our orientation video uses Mux for video delivery and playback performance measurement. We record whether playback reached the end or viewing was self-reported when you submit feedback. We do not pass your contact details to the video player. Your browser settings can limit cookies and tracking.
             </p>
 
             <h2>Your choices</h2>
