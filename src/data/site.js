@@ -17,7 +17,7 @@ export const SITE = {
   shortTagline: "Build Your Future with SynergyTeam.",
   metaDescription:
     "SynergyTeam trains members to earn from freelance tech skills and build a Neolife network marketing business, with real mentorship, systems, and a team that's already done it.",
-  whatsappNumber: "2347047318901",
+  whatsappNumber: "2347075713547",
   whatsappDefaultMessage:
     "Hi SynergyTeam! I'd like to know more about joining the team.",
   email: "ceo@synergyteamm.com",

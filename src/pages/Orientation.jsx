@@ -1,5 +1,6 @@
 import { useState } from "react";
 import MuxPlayer from "@mux/mux-player-react/lazy";
+import VoiceNote,{encodeVoice} from "../components/VoiceNote.jsx";
 import { Link } from "react-router-dom";
 import PageMeta from "../components/PageMeta.jsx";
 import { SITE } from "../data/site.js";
@@ -8,10 +9,10 @@ import { whatsappLink } from "../lib/whatsapp.js";
 const choices = ["I'm ready to get started","I'd like to speak with a mentor","I'm still considering it"];
 const fields = [
   ["name","Full name","text"],["phone","WhatsApp number","tel"],["location","City / location","text"],
-  ["understanding","In your own words, what did you understand?","textarea"],
+  ["understanding","In your own words, what did you understand?","voice"],
   ["standout","What stood out most to you?","textarea"],
-  ["interest","What are you interested in?","select",["Freelancing and digital skills","Network marketing","Both","Not sure yet"]],
-  ["goal","What would you like to achieve?","textarea"],["concerns","Any questions or concerns? (optional)","textarea"],
+  ["interest","What are you interested in?","select",["Learning Skills","Making Money","Both"]],
+  ["goal","What would you like to achieve?","voice"],["concerns","Any questions or concerns? (optional)","voice"],
   ["timing","When would you like to start?","select",["As soon as possible","This week","This month","Not sure yet"]],
   ["decision","What would you like to do next?","select",choices]
 ];
@@ -41,6 +42,9 @@ const video=videoSource(import.meta.env.VITE_ORIENTATION_VIDEO_URL);
 export default function Orientation(){
   const [step,setStep]=useState(1);
   const [form,setForm]=useState({});
+  const [voices,setVoices]=useState({});
+  const [activeVoice,setActiveVoice]=useState(null);
+  function changeVoice(k,v){setVoices(prev=>({...prev,[k]:v}));setError("");}
   const [watched,setWatched]=useState(false);
   const [ended,setEnded]=useState(false);
   const [playerError,setPlayerError]=useState(false);
@@ -52,27 +56,30 @@ export default function Orientation(){
   const [botcheck,setBotcheck]=useState("");
   function change(k,v){setForm(prev=>({...prev,[k]:v}));setError("");}
   function advance(n){setStep(n);window.scrollTo({top:0,behavior:"smooth"});}
-  const feedback=["SynergyTeam orientation feedback",...fields.map(([k,label])=>label+": "+(form[k]||"Not provided")),"Video: "+(ended?"Playback reached the end":"Self-reported watched")].filter(Boolean).join("\n");
+  const feedback=["SynergyTeam orientation feedback",...fields.map(([k,label,type])=>label+": "+(type==="voice"?(voices[k]?(sent?"Voice note available in the private admin dashboard":"Voice note recorded — send separately if needed"):"Not provided"):(form[k]||"Not provided"))),"Video: "+(ended?"Playback reached the end":"Self-reported watched")].filter(Boolean).join("\n");
   async function submit(e){
     e.preventDefault();
-    if(sending||botcheck)return;
-    if(!consent||fields.some(([k])=>k!=="concerns"&&!form[k]?.trim())||form.phone.replace(/\D/g,"").length<7){
-      setError("Complete all required fields and enter a valid WhatsApp number.");return;
+    if(sending||botcheck||activeVoice)return;
+    if(!consent||fields.some(([k,,type])=>k!=="concerns"&&(type==="voice"?!voices[k]:!form[k]?.trim()))||form.phone.replace(/\D/g,"").length<7){
+      setError("Complete all required fields, record the required voice notes, and enter a valid WhatsApp number.");return;
     }
     setSending(true);setError("");
     try{
-      const saved=await fetch("/api/prospects",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...form,source:"orientation",video:ended?"Playback reached the end":"Self-reported watched",consent,botcheck})});
+      const voiceNotes=Object.fromEntries(await Promise.all(Object.entries(voices).filter(([,v])=>v).map(async ([k,v])=>[k,await encodeVoice(v)])));
+      const saved=await fetch("/api/prospects",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...form,voiceNotes,source:"orientation",video:ended?"Playback reached the end":"Self-reported watched",consent,botcheck})});
       const result=await saved.json();
       if(!saved.ok||!result.saved)throw Error(result.error||"Could not save feedback");
       setSent(true);
-      if(!SITE.web3formsAccessKey)return;
+      const emailFeedback=["SynergyTeam orientation feedback",...fields.map(([k,label,type])=>label+": "+(type==="voice"?(voices[k]?"Voice note saved in private admin dashboard":"Not provided"):(form[k]||"Not provided"))),"Video: "+(ended?"Playback reached the end":"Self-reported watched")].join("\n");
+      if(!SITE.web3formsAccessKey){advance(3);return;}
       try {
-      const r=await fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({access_key:SITE.web3formsAccessKey,subject:"Synergy orientation feedback: "+form.decision,from_name:"SynergyTeam orientation",...form,message:feedback,botcheck:""})});
+      const r=await fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({access_key:SITE.web3formsAccessKey,subject:"Synergy orientation feedback: "+form.decision,from_name:"SynergyTeam orientation",...form,message:emailFeedback,botcheck:""})});
       const result=await r.json();
       setEmailSent(r.ok&&result.success===true);
       }catch{setEmailSent(false);}
-    }catch{setSent(false);}
-    finally{setSending(false);advance(3);}
+      advance(3);
+    }catch(err){setSent(false);setError(err.message||"Could not save feedback. Your recordings are still here; try again.");}
+    finally{setSending(false);}
   }
   return <>
     <PageMeta title="Business Orientation" description="Watch the SynergyTeam business orientation and share your feedback."/>
@@ -98,13 +105,13 @@ export default function Orientation(){
       {step===2&&<form className="form-card orientation-card" onSubmit={submit}>
         <div className="eyebrow">Step 02</div><h2>Tell us what you took away</h2><p>Your answers help your mentor understand what you need next.</p>
         {fields.map(([k,label,type,options])=><div className="field" key={k}><label htmlFor={"orientation-"+k}>{label}</label>
-          {type==="textarea"?<textarea id={"orientation-"+k} value={form[k]||""} onChange={e=>change(k,e.target.value)} required={k!=="concerns"} maxLength={1200}/>:type==="select"?<select id={"orientation-"+k} value={form[k]||""} onChange={e=>change(k,e.target.value)} required><option value="">Select one…</option>{options.map(o=><option key={o}>{o}</option>)}</select>:<input id={"orientation-"+k} type={type} value={form[k]||""} onChange={e=>change(k,e.target.value)} required maxLength={120}/>}
+          {type==="voice"?<VoiceNote id={"orientation-"+k} value={voices[k]} onChange={v=>changeVoice(k,v)} active={activeVoice} onActive={setActiveVoice} disabled={sending} optional={k==="concerns"}/>:type==="textarea"?<textarea id={"orientation-"+k} value={form[k]||""} onChange={e=>change(k,e.target.value)} required={k!=="concerns"} maxLength={1200}/>:type==="select"?<select id={"orientation-"+k} value={form[k]||""} onChange={e=>change(k,e.target.value)} required><option value="">Select one…</option>{options.map(o=><option key={o}>{o}</option>)}</select>:<input id={"orientation-"+k} type={type} value={form[k]||""} onChange={e=>change(k,e.target.value)} required maxLength={120}/>}
         </div>)}
         <div className="hp-field" aria-hidden="true"><input aria-label="Company" tabIndex={-1} autoComplete="off" value={botcheck} onChange={e=>setBotcheck(e.target.value)}/></div>
-        <label className="checkbox-row"><input type="checkbox" required checked={consent} onChange={e=>setConsent(e.target.checked)}/><span>I agree SynergyTeam may use my answers and contact details to follow up. I understand income is not guaranteed and business participation may involve separate costs. <Link to="/privacy">Privacy</Link> · <Link to="/disclaimer">Income disclaimer</Link>.</span></label>
+        <label className="checkbox-row"><input type="checkbox" required checked={consent} onChange={e=>setConsent(e.target.checked)}/><span>I agree SynergyTeam may securely store my voice notes, answers and contact details to follow up. I understand income is not guaranteed and business participation may involve separate costs. <Link to="/privacy">Privacy</Link> · <Link to="/disclaimer">Income disclaimer</Link>.</span></label>
         {error&&<p className="field-error" role="alert">{error}</p>}
-        <button className="btn btn-primary btn-block" type="submit" disabled={sending}>{sending?"Sending…":"Submit feedback →"}</button>
-        <button className="orientation-back" type="button" disabled={sending} onClick={()=>advance(1)}>Back to video</button>
+        <button className="btn btn-primary btn-block" type="submit" disabled={sending||Boolean(activeVoice)}>{sending?"Sending…":"Submit feedback →"}</button>
+        <button className="orientation-back" type="button" disabled={sending||Boolean(activeVoice)} onClick={()=>advance(1)}>Back to video</button>
       </form>}
       {step===3&&<div className="form-card orientation-card">
         <div className="eyebrow">Step 03</div><h2>{sent?"Thank you for sharing your feedback.":"Your feedback is ready to send."}</h2>
