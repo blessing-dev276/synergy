@@ -72,7 +72,7 @@ export const ABOUT = {
 
 export const TRUST_STATS = [
   { num: "50+", label: "People on the team" },
-  { num: "2", label: "Business areas" },
+  { num: "4", label: "Business areas" },
   { num: "5 yrs", label: "Proven freelance track record" },
   { num: "100%", label: "Hands-on training, no theory only" },
 ];
